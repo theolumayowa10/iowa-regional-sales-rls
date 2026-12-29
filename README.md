@@ -1,6 +1,6 @@
-# Iowa Liquor Sales: Regional Report with Row-Level Security
+# Regional Sales with Row-Level Security: What Fell, Where, and Who to Call
 
-One Power BI report for nine regions. An executive sees the whole state, a regional manager sees only their own region, and both can see why sales moved and which stores to call first.
+One Power BI report on Iowa liquor sales, for nine regions. An executive sees the whole state, a regional manager sees only their own region, and both can see what changed, where, and which stores to call first.
 
 A Power BI, DAX, SQL and Python project by **Mayowa Oluyole**, built on 9,964,777 real order lines worth $1.69 billion.
 
@@ -12,14 +12,14 @@ The report has a dark mode and a light mode, with the same pages, figures and se
 
 ## Question
 
-A sales director runs nine regions. Each manager should see their own numbers and nobody else's. **Why did sales fall in 2026, where, and which stores should each manager call first?**
+A sales director runs nine regions. Each manager should see their own numbers and nobody else's. **What fell in 2026, where, and which stores should each manager call first?**
 
 ## Short answer
 
 **Sales fell 1.8%, but that small fall hides a much larger one.** All figures compare January to November 2026 with the same months of 2025.
 
 - Net sales were **$376.41 M**, down $6.76 M.
-- Existing stores that bought less took away **$24.46 M**. Those that bought more gave back $14.79 M.
+- Existing stores that bought less took away **$24.46 M**, and those that bought more gave back $14.79 M, a net fall of $9.66 M. Another 119 stores with no purchases in the same months of 2025 added $6.44 M, while 89 that stopped buying took away $3.54 M. Together that makes the $6.76 M fall. Figures are rounded.
 - **Fewer bottles made about half of the fall** (50.8%). Lower prices made 22.9%, and a cheaper product mix made the rest.
 - **122 stores made 49.2% of the losses** among falling stores. They are the call list.
 - **East Central is the only region that grew**: +1.0%, against −1.8% for the state.
@@ -28,7 +28,7 @@ A sales director runs nine regions. Each manager should see their own numbers an
 
 1. **Call the 122 stores first.** Six of them lost $1.86 M between them, and the report names them. Winning back half of what the 122 lost would add $6.01 M, or 1.6% of net sales. That is a what-if, not a forecast.
 2. **Find out what East Central did differently** before copying it. The data shows that it grew, not why.
-3. **Do not read new stores as growth.** 2,189 stores bought, up 1.4%, but sales per store fell 3.1%.
+3. **Do not read a higher store count as growth.** 2,189 stores bought, up 1.4%, but sales per store fell 3.1%.
 
 ![Growth Drivers page in light mode](images/growth_drivers_light.png)
 
@@ -60,7 +60,7 @@ The emails are demo accounts. How the rules work, and what they do not cover, is
 | --- | --- |
 | Time Analyses | How are we doing against last year, and when do sales happen? |
 | Detail Dashboard | Which products, stores, regions and origins make the sales? |
-| Growth Drivers | Why did sales move, which stores should we call first, and what is it worth? |
+| Growth Drivers | What made up the change in sales, which stores should we call first, and what is it worth? |
 
 ![Detail Dashboard page in light mode](images/detail_dashboard_light.png)
 
@@ -89,7 +89,7 @@ These problems would have changed the answer:
 1. **Cleaned the data** in Python and DuckDB (SQL), and joined the store licences.
 2. **Built a star schema** in Power BI, with 95 DAX measures and one security role.
 3. **Split the change in sales** into bottles, price and product mix, so the three add up to the full change.
-4. **Compared stores with themselves**, so new and closed stores do not hide what existing ones did.
+4. **Compared stores with themselves**, so stores that started or stopped buying do not hide what the others did.
 5. **Drew the charts in Deneb** (Vega). Every number is live and follows the buttons.
 6. **Checked the results** outside Power BI. `verify_results.py` recalculates 24 published figures.
 

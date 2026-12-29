@@ -1,0 +1,91 @@
+/// Products sold, with supplier, category and stated origin.
+table Product
+	lineageTag: 7e1e0248-3aa4-596f-8e26-0ef3deeb691e
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: a67f76c1-ce74-563e-856b-2bf4ebe57a1f
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = User
+
+	column 'Item number'
+		dataType: string
+		lineageTag: 4cc71bff-300a-5aed-845a-532e77c7b907
+		summarizeBy: none
+		sourceColumn: ItemNumber
+
+		annotation SummarizationSetBy = User
+
+	column Product
+		dataType: string
+		lineageTag: 0b0946a9-6b24-5b9a-9be3-a6b2cd3860af
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = User
+
+	column Subcategory
+		dataType: string
+		lineageTag: 8ca6bd5b-1331-53e4-8c89-ce9c3cf38e7f
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = User
+
+	column CategoryGroup
+		dataType: string
+		isHidden
+		lineageTag: 41c1a5f9-b5af-53d4-99ef-23bec06e9de9
+		summarizeBy: none
+		sourceColumn: CategoryGroup
+
+		annotation SummarizationSetBy = User
+
+	column Supplier
+		dataType: string
+		lineageTag: c8b550cd-aabd-56ac-867d-b955cb6af228
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = User
+
+	column 'Bottle size (ml)'
+		dataType: double
+		formatString: 0
+		lineageTag: 4f8dc0c2-df3a-58bd-8e6a-98b96777afa1
+		summarizeBy: none
+		sourceColumn: BottleMl
+
+		annotation SummarizationSetBy = User
+
+	/// Country the category name states, such as Canadian Whiskies or Scotch. Tequila and mezcal are from Mexico; bourbon and Tennessee whiskey from the United States. Not stated for the rest, such as rum and imported vodka.
+	column Origin
+		dataType: string
+		lineageTag: 4d42002d-f706-5b37-9053-aa4610333945
+		summarizeBy: none
+		sourceColumn: Origin
+
+		annotation SummarizationSetBy = User
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "product.parquet")),
+				    Columns = Table.SelectColumns(Source, {"ProductKey", "ItemNumber", "Product", "Subcategory", "CategoryGroup", "Supplier", "BottleMl"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"ProductKey", Int64.Type}, {"ItemNumber", type text}, {"Product", type text}, {"Subcategory", type text}, {"CategoryGroup", type text}, {"Supplier", type text}, {"BottleMl", type number}}),
+				    Origins = Table.AddColumn(Typed, "Origin", each
+				        if Text.StartsWith([Subcategory], "American") or Text.Contains([Subcategory], "Bourbon") or [Subcategory] = "Tennessee Whiskies" then "United States"
+				        else if [Subcategory] = "Canadian Whiskies" then "Canada"
+				        else if Text.Contains([Subcategory], "Tequila") or [Subcategory] = "Mezcal" then "Mexico"
+				        else if [Subcategory] = "Irish Whiskies" then "Ireland"
+				        else if Text.Contains([Subcategory], "Scotch") then "Scotland"
+				        else "Not stated", type text)
+				in
+				    Origins
+
+	annotation PBI_ResultType = Table

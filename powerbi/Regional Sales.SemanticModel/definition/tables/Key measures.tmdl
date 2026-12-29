@@ -1,0 +1,798 @@
+/// All measures, grouped in folders.
+table 'Key measures'
+	lineageTag: 318ccedc-2358-56f0-a09e-ab6ed1edbf14
+
+	/// The year on the button, or the latest year when no button is pressed.
+	measure 'Chosen year' =
+			VAR latest = CALCULATE ( MAX ( 'Filter year'[Year] ), ALL ( 'Filter year' ) )
+			RETURN
+			    SELECTEDVALUE ( 'Filter year'[Year], latest )
+		formatString: 0
+		isHidden
+		displayFolder: Filters
+		lineageTag: 5c9c51a1-d2cc-51dc-8a84-42ffdd8171c5
+
+	measure 'Months in year' =
+			VAR y = [Chosen year]
+			RETURN
+			    CALCULATE ( MAX ( 'Filter year'[Months] ), ALL ( 'Filter year' ), 'Filter year'[Year] = y )
+		formatString: 0
+		isHidden
+		displayFolder: Filters
+		lineageTag: 92801975-08e7-5596-a112-88431b658f16
+
+	measure 'Metric name' = SELECTEDVALUE ( Metric[Metric], "Net sales" )
+		isHidden
+		displayFolder: Filters
+		lineageTag: 93544569-7f9c-5d87-b3f4-14a36c301aae
+
+	measure 'Metric unit' = IF ( SELECTEDVALUE ( Metric[Metric key], 1 ) = 1, "$", "" )
+		isHidden
+		displayFolder: Filters
+		lineageTag: c798a9bb-a775-5e36-9674-7691cf5e9ad0
+
+	/// The period and the regions in view, after security and filters.
+	measure Viewing =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR picked = COUNTROWS ( 'Filter month' )
+			VAR months = IF ( picked < 12, CONCATENATEX ( 'Filter month', 'Filter month'[Month], ", ", 'Filter month'[Month number] ), IF ( n < 12, "January to " & FORMAT ( DATE ( y, n, 1 ), "mmmm" ) ) )
+			VAR r = COUNTROWS ( VALUES ( Region[Region] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( months ), months & " " ) & y & "  |  " & SWITCH ( TRUE (), r = 9, "All nine regions", r > 2, r & " regions", CONCATENATEX ( VALUES ( Region[Region] ), Region[Region], " and ", Region[Region] ) )
+		isHidden
+		displayFolder: Filters
+		lineageTag: b059b405-8ea3-5fb0-85fa-43452499f914
+
+	measure 'Sales value' = SUM ( Sales[SalesValue] )
+		formatString: \$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: Base
+		lineageTag: 074e0a7f-8eeb-518c-a85c-d71104434bb3
+
+	measure 'Bottle count' = SUM ( Sales[Bottles] )
+		formatString: #,0
+		isHidden
+		displayFolder: Base
+		lineageTag: ce64058e-89f1-5e49-b00d-6842104f2c25
+
+	/// One order is one store buying on one day.
+	measure 'Order count' = COUNTROWS ( SUMMARIZE ( Sales, Sales[StoreKey], Sales[Date] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Base
+		lineageTag: a6988eba-3e0b-54f8-b15a-68cea573a6cc
+
+	/// The figure picked on the page, before the year and month buttons.
+	measure 'Metric value' = SWITCH ( SELECTEDVALUE ( Metric[Metric key], 1 ), 1, [Sales value], 2, [Bottle count], 3, [Order count] )
+		formatString: #,0
+		isHidden
+		displayFolder: Base
+		lineageTag: 0c282550-f067-5837-82c6-7b3c16ca5c26
+
+	/// Wholesale value of bottles sold to stores, less returns.
+	measure 'Net sales' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Sales value], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Sales
+		lineageTag: 74fef663-57b4-5107-94c9-c9e3264692be
+
+	/// The same months one year earlier.
+	measure 'Net sales LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Sales value], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Sales
+		lineageTag: 62efb6db-c875-515b-b700-a619f7f1b44d
+
+	measure 'Net sales change %' = DIVIDE ( [Net sales] - [Net sales LY], [Net sales LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: 1b6e452c-175b-5ba3-9401-d5d7d584251d
+
+	measure Bottles =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Bottle count], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: d02ed15d-cdcc-5b19-827f-b0acddfcef1b
+
+	measure 'Bottles LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Bottle count], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: cf55e2d8-364c-563a-8bc4-68a4b191e565
+
+	measure 'Bottles change %' = DIVIDE ( [Bottles] - [Bottles LY], [Bottles LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: 69c22ebd-b97a-5a6b-906a-df22bda51a59
+
+	/// One order is one store buying on one day.
+	measure Orders =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Order count], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 99acfa91-ec33-5f62-99de-c48ad4e3a621
+
+	measure 'Orders LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Order count], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: a5879a65-f0bb-5abd-a875-2230d6e768d0
+
+	measure 'Orders change %' = DIVIDE ( [Orders] - [Orders LY], [Orders LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: 0690fc7a-2588-5539-ad8b-d9b10fda6f9c
+
+	measure 'Price per bottle' = DIVIDE ( [Net sales], [Bottles] )
+		formatString: \$#,0.00
+		displayFolder: Sales
+		lineageTag: bc1f090b-e168-5e4e-b2d0-ec8788cadcdc
+
+	measure 'Price per bottle LY' = DIVIDE ( [Net sales LY], [Bottles LY] )
+		formatString: \$#,0.00
+		displayFolder: Sales
+		lineageTag: 35fca422-6e18-5905-93d5-02fd4272497b
+
+	measure 'Price per bottle change %' = DIVIDE ( [Price per bottle] - [Price per bottle LY], [Price per bottle LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: a91f71a8-26db-538e-98bd-a1b55832ad62
+
+	/// Stores with at least one order in the period.
+	measure 'Buying stores' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 905dcfeb-535f-544f-8ba9-6963bf734aad
+
+	measure 'Buying stores LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 3e4a8325-2042-5950-836c-a95d51332a5d
+
+	measure 'Buying stores change %' = DIVIDE ( [Buying stores] - [Buying stores LY], [Buying stores LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Stores
+		lineageTag: 88366d33-acea-59ce-9a65-51d6f2ba7fbc
+
+	measure 'Sales per store' = DIVIDE ( [Net sales], [Buying stores] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Stores
+		lineageTag: ff41c8e9-d94b-5456-a36b-49a20838bbe1
+
+	measure 'Sales per store LY' = DIVIDE ( [Net sales LY], [Buying stores LY] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Stores
+		lineageTag: a64ea3ad-ada0-577f-acd8-8536ff702de7
+
+	measure 'Sales per store change %' = DIVIDE ( [Sales per store] - [Sales per store LY], [Sales per store LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Stores
+		lineageTag: 829bfe8b-4b68-5b65-b1ea-27f6a6af23af
+
+	/// Bought in the period, not in the same months last year.
+	measure 'New stores' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    IF ( NOT ISEMPTY ( lyStores ), COUNTROWS ( EXCEPT ( nowStores, lyStores ) ) + 0 )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: dc22f711-bc0c-50f7-886c-f91b895fed4a
+
+	/// Stores that bought in both years and spent more.
+	measure 'Stores up' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    COUNTROWS ( FILTER ( INTERSECT ( nowStores, lyStores ), [Net sales] > [Net sales LY] ) )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 70a4f409-2b56-5ad5-9252-ab2e7d5d4cb4
+
+	/// Stores that bought in both years and spent less.
+	measure 'Stores down' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    COUNTROWS ( FILTER ( INTERSECT ( nowStores, lyStores ), [Net sales] < [Net sales LY] ) )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 0d9ee360-cb49-5e78-92ec-e62c88de1e35
+
+	/// Every product bought since January 2023.
+	measure 'Products listed' = COUNTROWS ( Product )
+		formatString: #,0
+		displayFolder: Products
+		lineageTag: b254e9ba-c3f5-5e98-bcac-1e45b110f94d
+
+	measure 'Products sold' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[ProductKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Products
+		lineageTag: cb8736cf-bada-5c1a-ba33-310bf8c11849
+
+	/// Listed, but not bought in the period.
+	measure 'Products unsold' = [Products listed] - [Products sold]
+		formatString: #,0
+		displayFolder: Products
+		lineageTag: a6312320-3974-5378-99e9-bacb8a086b07
+
+	/// Products that average $30 or more a bottle.
+	measure 'Premium sales' = SUMX ( FILTER ( ADDCOLUMNS ( VALUES ( Sales[ProductKey] ), "v", [Net sales], "b", [Bottles] ), DIVIDE ( [v], [b] ) >= 30 ), [v] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Products
+		lineageTag: 339afe4b-8b15-537c-8ba7-9e28241aae4e
+
+	/// Products that average less than $30 a bottle.
+	measure 'Everyday sales' = [Net sales] - [Premium sales]
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Products
+		lineageTag: 44824edd-1aa6-5371-9338-235f945c61ef
+
+	/// Blank for every other product.
+	measure 'Top 5 product sales' =
+			VAR leaders = TOPN ( 5, ALLSELECTED ( Product[Product] ), [Net sales], DESC )
+			RETURN
+			    IF ( SELECTEDVALUE ( Product[Product] ) IN leaders, [Net sales] )
+		formatString: \$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: Leaders
+		lineageTag: a69ada1c-7f4f-55c7-8a80-55c7df1003ce
+
+	measure 'Top 5 product share' = DIVIDE ( SUMX ( TOPN ( 5, VALUES ( Product[Product] ), [Net sales], DESC ), [Net sales] ), [Net sales] )
+		formatString: 0.0%
+		displayFolder: Leaders
+		lineageTag: b6a75666-9911-5e6e-93ac-5348654d0247
+
+	/// Blank for every other store.
+	measure 'Top 5 store sales' =
+			VAR leaders = TOPN ( 5, ALLSELECTED ( Store[Store] ), [Net sales], DESC )
+			RETURN
+			    IF ( SELECTEDVALUE ( Store[Store] ) IN leaders, [Net sales] )
+		formatString: \$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: Leaders
+		lineageTag: c5117dbe-1096-528d-96b6-52c699790610
+
+	measure 'Top 5 store share' = DIVIDE ( SUMX ( TOPN ( 5, VALUES ( Store[Store] ), [Net sales], DESC ), [Net sales] ), [Net sales] )
+		formatString: 0.0%
+		displayFolder: Leaders
+		lineageTag: 3c0178fb-cc48-59bd-84d2-4b913c825f1e
+
+	/// The picked figure for the chosen year and months.
+	measure Value =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Metric value], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Chosen metric
+		lineageTag: 65ecb128-c622-5d2d-9927-be9180e53fb1
+
+	/// One total beside the weekly line.
+	measure 'Value total' = CALCULATE ( [Value], ALLSELECTED ( 'Date' ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: d5043139-dcd8-589e-bd22-ab5347dedcf8
+
+	/// The same months one year earlier.
+	measure 'Value LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			RETURN
+			    CALCULATE ( [Metric value], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+		formatString: #,0
+		displayFolder: Chosen metric
+		lineageTag: baa110cb-c5a5-57a9-abb3-357785cfd93b
+
+	/// One total beside the weekly line.
+	measure 'Value LY total' = CALCULATE ( [Value LY], ALLSELECTED ( 'Date' ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 2116f8dd-1207-5939-9ac2-029b6c1fc4ed
+
+	/// Every full week of the chosen year, whatever month buttons are pressed.
+	measure 'Value by week' =
+			VAR y = [Chosen year]
+			VAR lastDay = CALCULATE ( MAX ( Sales[Date] ), ALL ( Sales ), ALL ( 'Date' ), 'Date'[Year] = y )
+			VAR w = SELECTEDVALUE ( 'Date'[Week] )
+			RETURN
+			    IF ( w <= 52 && DATE ( y, 1, 1 ) + 7 * w - 1 <= lastDay + 1, CALCULATE ( [Metric value], 'Date'[Year] = y ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 71de3ba0-0d3b-589f-9e9b-4a0c47d6436c
+
+	/// The same week one year earlier.
+	measure 'Value by week LY' =
+			VAR y = [Chosen year]
+			VAR lastDay = CALCULATE ( MAX ( Sales[Date] ), ALL ( Sales ), ALL ( 'Date' ), 'Date'[Year] = y )
+			VAR w = SELECTEDVALUE ( 'Date'[Week] )
+			RETURN
+			    IF ( w <= 52 && DATE ( y, 1, 1 ) + 7 * w - 1 <= lastDay + 1, CALCULATE ( [Metric value], 'Date'[Year] = y - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 72e9cc9a-4619-5cec-9c2e-2faf8dce111b
+
+	/// Month numbers on the pressed buttons, so the line chart can shade them.
+	measure 'Months pressed' =
+			VAR pressed = COUNTROWS ( 'Filter month' )
+			RETURN
+			    IF ( pressed < 12, CONCATENATEX ( 'Filter month', 'Filter month'[Month number], "," ), "" )
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 09cd25d3-fb90-53c1-9a8b-951327e5f181
+
+	/// Every year, for the chosen months.
+	measure 'Value by year' = CALCULATE ( [Metric value], TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 84887fa6-afd8-5b70-bb24-73579c150cfa
+
+	/// 0 when some of the chosen months are not in the data yet. Those years stay out of the average.
+	measure 'Year is complete' =
+			VAR y = SELECTEDVALUE ( 'Date'[Year] )
+			VAR n = CALCULATE ( MAX ( 'Filter year'[Months] ), ALL ( 'Filter year' ), 'Filter year'[Year] = y )
+			RETURN
+			    INT ( MAX ( 'Filter month'[Month number] ) <= n )
+		formatString: 0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: b11c11ce-63e9-524b-999b-756cadd0a1cb
+
+	/// The largest named chain.
+	measure 'Top chain' = MAXX ( TOPN ( 1, FILTER ( VALUES ( Store[Account] ), Store[Account] <> "Independents and others" ), [Value], DESC, Store[Account], ASC ), Store[Account] )
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: 8f6734c4-f246-52d0-af60-0aa6bb5a0310
+
+	measure 'Top chain value' =
+			VAR k = [Top chain]
+			RETURN
+			    CALCULATE ( [Value], Store[Account] = k )
+		formatString: #,0
+		isHidden
+		displayFolder: Chosen metric
+		lineageTag: d3a99105-2f10-5ded-9232-ed0436807b7e
+
+	measure 'Bottles text' =
+			VAR v = [Bottles]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( v ), "–", ABS ( v ) >= 999500, FORMAT ( v / 1000000, "#,0.00" ) & " M", ABS ( v ) >= 10000, FORMAT ( v / 1000, "#,0.00" ) & " K", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 07837b34-586d-5c04-9ff8-dc1a40602f36
+
+	measure 'Net sales text' =
+			VAR v = [Net sales]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( v ), "–", ABS ( v ) >= 999500, FORMAT ( v / 1000000, "$#,0.00" ) & " M", ABS ( v ) >= 10000, FORMAT ( v / 1000, "$#,0.00" ) & " K", FORMAT ( v, "$#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 64e771b1-b9d2-57e4-867a-a866f766bd48
+
+	measure 'Sales per store text' =
+			VAR v = [Sales per store]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( v ), "–", ABS ( v ) >= 999500, FORMAT ( v / 1000000, "$#,0.00" ) & " M", ABS ( v ) >= 10000, FORMAT ( v / 1000, "$#,0.00" ) & " K", FORMAT ( v, "$#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: a1aa3f1a-7fee-520c-8117-138006300f21
+
+	measure 'Orders text' =
+			VAR v = [Orders]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( v ), "–", ABS ( v ) >= 999500, FORMAT ( v / 1000000, "#,0.00" ) & " M", ABS ( v ) >= 10000, FORMAT ( v / 1000, "#,0.00" ) & " K", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 414af97f-a83c-584b-b180-72d6f9b91db8
+
+	/// Against the same months one year earlier.
+	measure 'Bottles change text' =
+			VAR p = [Bottles change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 7183ec98-bb52-5232-972d-7fcef6604234
+
+	/// Against the same months one year earlier.
+	measure 'Buying stores change text' =
+			VAR p = [Buying stores change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: a630712e-1281-5391-8b85-1b65fd505597
+
+	/// Against the same months one year earlier.
+	measure 'Net sales change text' =
+			VAR p = [Net sales change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: a846cb7c-9092-54d3-92a9-fb5e79535d74
+
+	/// Against the same months one year earlier.
+	measure 'Sales per store change text' =
+			VAR p = [Sales per store change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 87755c67-7ae9-545f-88ec-2dbd5f92a883
+
+	/// Against the same months one year earlier.
+	measure 'Price per bottle change text' =
+			VAR p = [Price per bottle change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: f79714a3-65f1-5e7c-ac84-16f4871cbe41
+
+	/// Against the same months one year earlier.
+	measure 'Orders change text' =
+			VAR p = [Orders change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 97b881f3-54a1-5d67-b5d9-2d6a6e3f912e
+
+	measure 'New stores text' =
+			VAR v = [New stores]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: be632950-74ff-53bd-ac53-11650d162dc1
+
+	measure 'Buying stores text' =
+			VAR v = [Buying stores]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 8fecc9be-857a-536e-a769-485078f07469
+
+	measure 'Products listed text' =
+			VAR v = [Products listed]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 72db70e3-639f-5af8-b6be-1eec04930853
+
+	measure 'Products sold text' =
+			VAR v = [Products sold]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 963cc47e-f3dc-5936-802e-f1de8b75f794
+
+	measure 'Products unsold text' =
+			VAR v = [Products unsold]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 095aeff0-ea8f-53c4-af80-fa52c6e1a823
+
+	measure 'Stores down text' =
+			VAR v = [Stores down]
+			RETURN
+			    IF ( ISBLANK ( v ), "–", FORMAT ( v, "#,0" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: 9192ee95-4bf6-565e-bc48-2adc28f7ec07
+
+	/// Net sales against the same months one year earlier.
+	measure Change = IF ( NOT ISBLANK ( [Net sales LY] ), [Net sales] - [Net sales LY] )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 9d930886-2f6a-5604-9904-b80de7244ac8
+
+	/// Change in bottles at last year's average price.
+	measure 'Volume effect' = ( [Bottles] - [Bottles LY] ) * [Price per bottle LY]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 17b9d11d-53e3-53d9-8d2e-2f1418fce73b
+
+	/// Price change of products sold in both years, at this year's bottles.
+	measure 'Price effect' =
+			SUMX (
+			    VALUES ( Sales[ProductKey] ),
+			    VAR q1 = [Bottles]
+			    VAR q0 = [Bottles LY]
+			    RETURN
+			        IF ( q1 > 0 && q0 > 0, [Net sales] - q1 * DIVIDE ( [Net sales LY], q0 ) )
+			)
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 0b94c698-a6f1-5469-806e-e7f38fefc151
+
+	/// The rest: stores buying dearer or cheaper products, and products that are new or gone.
+	measure 'Mix effect' = [Change] - [Volume effect] - [Price effect]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 14ec23d3-4161-5ce5-9edb-f0e26cd602ff
+
+	/// Bought in the same months last year, not in the period.
+	measure 'Lost stores' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    IF ( NOT ISEMPTY ( lyStores ), COUNTROWS ( EXCEPT ( lyStores, nowStores ) ) + 0 )
+		formatString: #,0
+		displayFolder: Drivers
+		lineageTag: 51643003-b6eb-5a5a-9fee-093ff5abfcf1
+
+	measure 'New store sales' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    IF ( NOT ISEMPTY ( lyStores ), CALCULATE ( [Net sales], EXCEPT ( nowStores, lyStores ) ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 56ff49f8-7d20-5933-b6e5-81bdfe4cf55f
+
+	/// What the lost stores bought last year.
+	measure 'Lost store sales LY' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    CALCULATE ( [Net sales LY], EXCEPT ( lyStores, nowStores ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 3521fb77-cda1-5c2c-a14e-0939473e1322
+
+	/// Added by stores that bought in both years and spent more.
+	measure 'Same store gains' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), "d", [Net sales] - [Net sales LY] )
+			RETURN
+			    SUMX ( FILTER ( both, [d] > 0 ), [d] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 247362c1-684f-5fdd-a9b6-fd107b2a9378
+
+	/// Lost by stores that bought in both years and spent less.
+	measure 'Same store losses' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), "d", [Net sales] - [Net sales LY] )
+			RETURN
+			    SUMX ( FILTER ( both, [d] < 0 ), [d] )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 25815dd1-3d32-52c3-ad22-cea1b028b2ac
+
+	/// Stores that bought in both years.
+	measure 'Same store change' = [Same store gains] + [Same store losses]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Drivers
+		lineageTag: 0bade76a-6019-5fb2-a277-eb179659acd6
+
+	/// Growth without the effect of new and lost stores.
+	measure 'Same store change %' = DIVIDE ( [Same store change], [Net sales LY] - [Lost store sales LY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Drivers
+		lineageTag: 120ed920-f076-5cb4-a225-a88a64ab29a2
+
+	/// Of the stores that bought in both years.
+	measure 'Stores down share' = DIVIDE ( [Stores down], [Stores down] + [Stores up] )
+		formatString: 0.0%
+		displayFolder: Drivers
+		lineageTag: 67654a8b-31c2-5bef-8c5f-fbd2babc96c1
+
+	/// Growth of the whole state. Safe to show to every manager.
+	measure 'State change %' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR a = CALCULATE ( SUM ( 'State benchmark'[StateSalesValue] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR b = CALCULATE ( SUM ( 'State benchmark'[StateSalesValue] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			RETURN
+			    DIVIDE ( a - b, b )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Drivers
+		lineageTag: f7836456-d5d3-5455-85f9-9655d3bd37bb
+
+	/// The tenth of the falling stores that lost the most sales.
+	measure 'Stores to call' = ROUNDUP ( [Stores down] / 10, 0 )
+		formatString: #,0
+		displayFolder: Actions
+		lineageTag: c9dcbcb3-1790-5a9e-a09b-13cd80b062fe
+
+	measure 'Stores to call losses' =
+			VAR y = [Chosen year]
+			VAR n = [Months in year]
+			VAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )
+			VAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), "d", [Net sales] - [Net sales LY] )
+			VAR down = FILTER ( both, [d] < 0 )
+			RETURN
+			    SUMX ( TOPN ( ROUNDUP ( COUNTROWS ( down ) / 10, 0 ), down, [d], ASC ), [d] )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Actions
+		lineageTag: e3aa7002-3bde-5683-ab0e-5346769bd419
+
+	/// Their share of all sales lost by falling stores.
+	measure 'Stores to call share' = DIVIDE ( [Stores to call losses], [Same store losses] )
+		formatString: 0.0%
+		displayFolder: Actions
+		lineageTag: ca6fa388-08ee-5bbe-8a9a-cbd7845bb695
+
+	/// A what-if: these stores return half of what they lost.
+	measure 'Half won back' = - [Stores to call losses] / 2
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Actions
+		lineageTag: 61d0025f-7a64-5e94-b21e-85a97574d8e5
+
+	measure 'Half won back %' = DIVIDE ( [Half won back], [Net sales] )
+		formatString: 0.0%
+		displayFolder: Actions
+		lineageTag: 8ef5a90a-e6ed-5b62-8ace-fb3836c85d41
+
+	/// Blank for every store but the six that lost the most.
+	measure 'Call now' =
+			VAR leaders = TOPN ( 6, FILTER ( ADDCOLUMNS ( ALLSELECTED ( Store[Store] ), "a", [Net sales], "b", [Net sales LY] ), [a] > 0 && [a] < [b] ), [b] - [a], DESC )
+			RETURN
+			    IF ( SELECTEDVALUE ( Store[Store] ) IN SELECTCOLUMNS ( leaders, "s", Store[Store] ), [Net sales] )
+		formatString: \$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: Actions
+		lineageTag: 061a08c6-28da-5e93-b615-ecfbd1c006c8
+
+	measure 'Call last year' =
+			VAR leaders = TOPN ( 6, FILTER ( ADDCOLUMNS ( ALLSELECTED ( Store[Store] ), "a", [Net sales], "b", [Net sales LY] ), [a] > 0 && [a] < [b] ), [b] - [a], DESC )
+			RETURN
+			    IF ( SELECTEDVALUE ( Store[Store] ) IN SELECTCOLUMNS ( leaders, "s", Store[Store] ), [Net sales LY] )
+		formatString: \$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: Actions
+		lineageTag: 490ffc50-76eb-569a-86e8-bfbccb64d184
+
+	/// Regions that beat last year, or counties when one region is in view.
+	measure 'Places growing text' =
+			VAR r = FILTER ( ADDCOLUMNS ( VALUES ( Region[Region] ), "g", [Net sales change %] ), NOT ISBLANK ( [g] ) )
+			VAR c = FILTER ( ADDCOLUMNS ( VALUES ( County[County] ), "g", [Net sales change %] ), NOT ISBLANK ( [g] ) )
+			VAR many = COUNTROWS ( VALUES ( Region[Region] ) ) > 1
+			VAR total = IF ( many, COUNTROWS ( r ), COUNTROWS ( c ) )
+			RETURN
+			    IF ( total > 0, IF ( many, COUNTROWS ( FILTER ( r, [g] > 0 ) ), COUNTROWS ( FILTER ( c, [g] > 0 ) ) ) + 0 & " of " & total, "–" )
+		isHidden
+		displayFolder: Actions
+		lineageTag: 791e8345-fad6-5017-a7cf-3d46ddcefe90
+
+	measure 'Places label' = IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, "Regions", "Counties" ) & " Growing"
+		isHidden
+		displayFolder: Actions
+		lineageTag: bbe0f457-b74b-564f-a95f-912a1b5e406b
+
+	/// The region with the best growth, or the best of its nine largest counties when one region is in view.
+	measure 'Best place' =
+			VAR r = TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Region[Region] ), "g", [Net sales change %] ), NOT ISBLANK ( [g] ) ), [g], DESC, Region[Region], ASC )
+			VAR c = TOPN ( 1, FILTER ( ADDCOLUMNS ( TOPN ( 9, VALUES ( County[County] ), [Net sales LY], DESC ), "g", [Net sales change %] ), NOT ISBLANK ( [g] ) ), [g], DESC, County[County], ASC )
+			RETURN
+			    IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, MAXX ( r, Region[Region] ), MAXX ( c, County[County] ) )
+		isHidden
+		displayFolder: Actions
+		lineageTag: 0497b1f5-2cd4-54f3-a592-e2fe35d65d30
+
+	measure 'Best place growth' = IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, MAXX ( VALUES ( Region[Region] ), [Net sales change %] ), MAXX ( TOPN ( 9, VALUES ( County[County] ), [Net sales LY], DESC ), [Net sales change %] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Actions
+		lineageTag: 6cdec062-c3d2-54d2-854c-7c95d3670153
+
+	measure 'Change text' =
+			VAR v = [Change]
+			VAR a = ABS ( v )
+			RETURN
+			    IF ( ISBLANK ( v ), "–", IF ( v < 0, "−", "+" ) & SWITCH ( TRUE (), ISBLANK ( a ), "–", ABS ( a ) >= 999500, FORMAT ( a / 1000000, "$#,0.00" ) & " M", ABS ( a ) >= 10000, FORMAT ( a / 1000, "$#,0.0" ) & " K", FORMAT ( a, "$#,0" ) ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: b45944a0-3150-56a5-9c42-06c1db087f24
+
+	measure 'Same store change text' =
+			VAR v = [Same store change]
+			VAR a = ABS ( v )
+			RETURN
+			    IF ( ISBLANK ( v ), "–", IF ( v < 0, "−", "+" ) & SWITCH ( TRUE (), ISBLANK ( a ), "–", ABS ( a ) >= 999500, FORMAT ( a / 1000000, "$#,0.00" ) & " M", ABS ( a ) >= 10000, FORMAT ( a / 1000, "$#,0.0" ) & " K", FORMAT ( a, "$#,0" ) ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: d7351bbe-f6cb-5ae1-984f-6d9effba595a
+
+	measure 'Same store change % text' =
+			VAR p = [Same store change %]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: abf23ff7-ecfb-5335-9a9b-612bf5e10a25
+
+	measure 'Stores down share text' =
+			VAR p = [Stores down share]
+			RETURN
+			    IF ( ISBLANK ( p ), "–", FORMAT ( p, "0.0%" ) & " of them" )
+		isHidden
+		displayFolder: Text
+		lineageTag: 445e815a-aea5-5c40-8ba3-f9eb514cf0c7
+
+	measure 'State change text' =
+			VAR p = [State change %]
+			RETURN
+			    "State " & IF ( ISBLANK ( p ), "–", FORMAT ( p, "+0.0%;−0.0%;0.0%" ) )
+		isHidden
+		displayFolder: Text
+		lineageTag: a6eb0b6d-60ca-5965-8442-d82075938540
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 1c95b278-4478-5b95-9342-79954ba0e9d8
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition 'Key measures' = m
+		mode: import
+		source =
+				#table(type table [Placeholder = text], {})
+
+	annotation PBI_ResultType = Table

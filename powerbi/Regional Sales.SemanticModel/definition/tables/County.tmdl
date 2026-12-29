@@ -1,0 +1,42 @@
+/// The 99 counties of Iowa, each in one region.
+table County
+	lineageTag: 3274d33c-09f1-56ae-8004-880e199f8d59
+
+	column CountyKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 15e0d7b9-21eb-514e-806f-4359a785a385
+		summarizeBy: none
+		sourceColumn: CountyKey
+
+		annotation SummarizationSetBy = User
+
+	column County
+		dataType: string
+		lineageTag: f7fd8cf8-4267-5529-81ba-4ca2c1508d28
+		summarizeBy: none
+		sourceColumn: County
+
+		annotation SummarizationSetBy = User
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		lineageTag: 9701d3f8-423d-5cff-ab4c-cb5eda555b17
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	partition County = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "county.parquet")),
+				    Columns = Table.SelectColumns(Source, {"CountyKey", "County", "RegionKey"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"CountyKey", Int64.Type}, {"County", type text}, {"RegionKey", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

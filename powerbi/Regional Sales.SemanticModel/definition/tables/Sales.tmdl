@@ -1,0 +1,73 @@
+/// One row per product line on a store order. State wholesale sales to licensed stores, returns included as negatives.
+table Sales
+	lineageTag: 3a02262d-b940-51a5-a11e-fd9d430e47ff
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: 61e8462e-7855-5bc5-a63e-bfdaaa935eaf
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StoreKey
+		dataType: int64
+		isHidden
+		lineageTag: 71f47456-02e5-51fe-bbc1-8bb368a0fbef
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+		annotation SummarizationSetBy = User
+
+	column CountyKey
+		dataType: int64
+		isHidden
+		lineageTag: 0a5ef0d8-0067-50b1-9a75-c6a6cde8a665
+		summarizeBy: none
+		sourceColumn: CountyKey
+
+		annotation SummarizationSetBy = User
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		lineageTag: 773d0f36-bb5f-549e-9580-9e76f10edf0c
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = User
+
+	column Bottles
+		dataType: int64
+		isHidden
+		lineageTag: 4bbd1443-8699-5db2-9a90-c61dcb05042b
+		summarizeBy: none
+		sourceColumn: Bottles
+
+		annotation SummarizationSetBy = User
+
+	column SalesValue
+		dataType: decimal
+		isHidden
+		lineageTag: 1bcf7734-12c9-585a-99b9-55a075645e6f
+		summarizeBy: none
+		sourceColumn: SalesValue
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Files = {"sales_2023.parquet", "sales_2024.parquet", "sales_2025.parquet", "sales_2026.parquet"},
+				    Load = (FileName as text) as table => Parquet.Document(File.Contents(DataFolder & FileName)),
+				    Source = Table.Combine(List.Transform(Files, Load)),
+				    Columns = Table.SelectColumns(Source, {"Date", "StoreKey", "CountyKey", "ProductKey", "Bottles", "SalesValue"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"Date", type date}, {"StoreKey", Int64.Type}, {"CountyKey", Int64.Type}, {"ProductKey", Int64.Type}, {"Bottles", Int64.Type}, {"SalesValue", Currency.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

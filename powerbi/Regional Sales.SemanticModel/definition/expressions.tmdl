@@ -1,0 +1,11 @@
+/// Folder that holds the data files. Keep the \ at the end.
+expression DataFolder = "C:\iowa-regional-sales-rls\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3a54419d-fa64-5c1b-b5ff-97507217bc75
+
+	annotation PBI_ResultType = Text
+
+/// First day of the latest complete month in the data.
+expression LastMonth = #date(2026, 11, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: b97aa683-7811-530d-9ace-2b1a5e37d619
+
+	annotation PBI_ResultType = Date

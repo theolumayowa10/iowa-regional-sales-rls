@@ -1,0 +1,762 @@
+[
+ {
+  "folder": "Filters",
+  "name": "Chosen year",
+  "dax": "VAR latest = CALCULATE ( MAX ( 'Filter year'[Year] ), ALL ( 'Filter year' ) )\nRETURN\n    SELECTEDVALUE ( 'Filter year'[Year], latest )",
+  "fmt": "0",
+  "desc": "The year on the button, or the latest year when no button is pressed.",
+  "hidden": true
+ },
+ {
+  "folder": "Filters",
+  "name": "Months in year",
+  "dax": "VAR y = [Chosen year]\nRETURN\n    CALCULATE ( MAX ( 'Filter year'[Months] ), ALL ( 'Filter year' ), 'Filter year'[Year] = y )",
+  "fmt": "0",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Filters",
+  "name": "Metric name",
+  "dax": "SELECTEDVALUE ( Metric[Metric], \"Net sales\" )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Filters",
+  "name": "Metric unit",
+  "dax": "IF ( SELECTEDVALUE ( Metric[Metric key], 1 ) = 1, \"$\", \"\" )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Filters",
+  "name": "Viewing",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR picked = COUNTROWS ( 'Filter month' )\nVAR months = IF ( picked < 12, CONCATENATEX ( 'Filter month', 'Filter month'[Month], \", \", 'Filter month'[Month number] ), IF ( n < 12, \"January to \" & FORMAT ( DATE ( y, n, 1 ), \"mmmm\" ) ) )\nVAR r = COUNTROWS ( VALUES ( Region[Region] ) )\nRETURN\n    IF ( NOT ISBLANK ( months ), months & \" \" ) & y & \"  |  \" & SWITCH ( TRUE (), r = 9, \"All nine regions\", r > 2, r & \" regions\", CONCATENATEX ( VALUES ( Region[Region] ), Region[Region], \" and \", Region[Region] ) )",
+  "fmt": null,
+  "desc": "The period and the regions in view, after security and filters.",
+  "hidden": true
+ },
+ {
+  "folder": "Base",
+  "name": "Sales value",
+  "dax": "SUM ( Sales[SalesValue] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Base",
+  "name": "Bottle count",
+  "dax": "SUM ( Sales[Bottles] )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Base",
+  "name": "Order count",
+  "dax": "COUNTROWS ( SUMMARIZE ( Sales, Sales[StoreKey], Sales[Date] ) )",
+  "fmt": "#,0",
+  "desc": "One order is one store buying on one day.",
+  "hidden": true
+ },
+ {
+  "folder": "Base",
+  "name": "Metric value",
+  "dax": "SWITCH ( SELECTEDVALUE ( Metric[Metric key], 1 ), 1, [Sales value], 2, [Bottle count], 3, [Order count] )",
+  "fmt": "#,0",
+  "desc": "The figure picked on the page, before the year and month buttons.",
+  "hidden": true
+ },
+ {
+  "folder": "Sales",
+  "name": "Net sales",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Sales value], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Wholesale value of bottles sold to stores, less returns.",
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Net sales LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Sales value], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "The same months one year earlier.",
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Net sales change %",
+  "dax": "DIVIDE ( [Net sales] - [Net sales LY], [Net sales LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Bottles",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Bottle count], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Bottles LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Bottle count], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Bottles change %",
+  "dax": "DIVIDE ( [Bottles] - [Bottles LY], [Bottles LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Orders",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Order count], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": "One order is one store buying on one day.",
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Orders LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Order count], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Orders change %",
+  "dax": "DIVIDE ( [Orders] - [Orders LY], [Orders LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Price per bottle",
+  "dax": "DIVIDE ( [Net sales], [Bottles] )",
+  "fmt": "\\$#,0.00",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Price per bottle LY",
+  "dax": "DIVIDE ( [Net sales LY], [Bottles LY] )",
+  "fmt": "\\$#,0.00",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Sales",
+  "name": "Price per bottle change %",
+  "dax": "DIVIDE ( [Price per bottle] - [Price per bottle LY], [Price per bottle LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Buying stores",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( DISTINCTCOUNT ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": "Stores with at least one order in the period.",
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Buying stores LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( DISTINCTCOUNT ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Buying stores change %",
+  "dax": "DIVIDE ( [Buying stores] - [Buying stores LY], [Buying stores LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Sales per store",
+  "dax": "DIVIDE ( [Net sales], [Buying stores] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Sales per store LY",
+  "dax": "DIVIDE ( [Net sales LY], [Buying stores LY] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Sales per store change %",
+  "dax": "DIVIDE ( [Sales per store] - [Sales per store LY], [Sales per store LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "New stores",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    IF ( NOT ISEMPTY ( lyStores ), COUNTROWS ( EXCEPT ( nowStores, lyStores ) ) + 0 )",
+  "fmt": "#,0",
+  "desc": "Bought in the period, not in the same months last year.",
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Stores up",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    COUNTROWS ( FILTER ( INTERSECT ( nowStores, lyStores ), [Net sales] > [Net sales LY] ) )",
+  "fmt": "#,0",
+  "desc": "Stores that bought in both years and spent more.",
+  "hidden": false
+ },
+ {
+  "folder": "Stores",
+  "name": "Stores down",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    COUNTROWS ( FILTER ( INTERSECT ( nowStores, lyStores ), [Net sales] < [Net sales LY] ) )",
+  "fmt": "#,0",
+  "desc": "Stores that bought in both years and spent less.",
+  "hidden": false
+ },
+ {
+  "folder": "Products",
+  "name": "Products listed",
+  "dax": "COUNTROWS ( Product )",
+  "fmt": "#,0",
+  "desc": "Every product bought since January 2023.",
+  "hidden": false
+ },
+ {
+  "folder": "Products",
+  "name": "Products sold",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( DISTINCTCOUNT ( Sales[ProductKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Products",
+  "name": "Products unsold",
+  "dax": "[Products listed] - [Products sold]",
+  "fmt": "#,0",
+  "desc": "Listed, but not bought in the period.",
+  "hidden": false
+ },
+ {
+  "folder": "Products",
+  "name": "Premium sales",
+  "dax": "SUMX ( FILTER ( ADDCOLUMNS ( VALUES ( Sales[ProductKey] ), \"v\", [Net sales], \"b\", [Bottles] ), DIVIDE ( [v], [b] ) >= 30 ), [v] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Products that average $30 or more a bottle.",
+  "hidden": false
+ },
+ {
+  "folder": "Products",
+  "name": "Everyday sales",
+  "dax": "[Net sales] - [Premium sales]",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Products that average less than $30 a bottle.",
+  "hidden": false
+ },
+ {
+  "folder": "Leaders",
+  "name": "Top 5 product sales",
+  "dax": "VAR leaders = TOPN ( 5, ALLSELECTED ( Product[Product] ), [Net sales], DESC )\nRETURN\n    IF ( SELECTEDVALUE ( Product[Product] ) IN leaders, [Net sales] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Blank for every other product.",
+  "hidden": true
+ },
+ {
+  "folder": "Leaders",
+  "name": "Top 5 product share",
+  "dax": "DIVIDE ( SUMX ( TOPN ( 5, VALUES ( Product[Product] ), [Net sales], DESC ), [Net sales] ), [Net sales] )",
+  "fmt": "0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Leaders",
+  "name": "Top 5 store sales",
+  "dax": "VAR leaders = TOPN ( 5, ALLSELECTED ( Store[Store] ), [Net sales], DESC )\nRETURN\n    IF ( SELECTEDVALUE ( Store[Store] ) IN leaders, [Net sales] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Blank for every other store.",
+  "hidden": true
+ },
+ {
+  "folder": "Leaders",
+  "name": "Top 5 store share",
+  "dax": "DIVIDE ( SUMX ( TOPN ( 5, VALUES ( Store[Store] ), [Net sales], DESC ), [Net sales] ), [Net sales] )",
+  "fmt": "0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Metric value], 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": "The picked figure for the chosen year and months.",
+  "hidden": false
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value total",
+  "dax": "CALCULATE ( [Value], ALLSELECTED ( 'Date' ) )",
+  "fmt": "#,0",
+  "desc": "One total beside the weekly line.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nRETURN\n    CALCULATE ( [Metric value], 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )",
+  "fmt": "#,0",
+  "desc": "The same months one year earlier.",
+  "hidden": false
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value LY total",
+  "dax": "CALCULATE ( [Value LY], ALLSELECTED ( 'Date' ) )",
+  "fmt": "#,0",
+  "desc": "One total beside the weekly line.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value by week",
+  "dax": "VAR y = [Chosen year]\nVAR lastDay = CALCULATE ( MAX ( Sales[Date] ), ALL ( Sales ), ALL ( 'Date' ), 'Date'[Year] = y )\nVAR w = SELECTEDVALUE ( 'Date'[Week] )\nRETURN\n    IF ( w <= 52 && DATE ( y, 1, 1 ) + 7 * w - 1 <= lastDay + 1, CALCULATE ( [Metric value], 'Date'[Year] = y ) )",
+  "fmt": "#,0",
+  "desc": "Every full week of the chosen year, whatever month buttons are pressed.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value by week LY",
+  "dax": "VAR y = [Chosen year]\nVAR lastDay = CALCULATE ( MAX ( Sales[Date] ), ALL ( Sales ), ALL ( 'Date' ), 'Date'[Year] = y )\nVAR w = SELECTEDVALUE ( 'Date'[Week] )\nRETURN\n    IF ( w <= 52 && DATE ( y, 1, 1 ) + 7 * w - 1 <= lastDay + 1, CALCULATE ( [Metric value], 'Date'[Year] = y - 1 ) )",
+  "fmt": "#,0",
+  "desc": "The same week one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Months pressed",
+  "dax": "VAR pressed = COUNTROWS ( 'Filter month' )\nRETURN\n    IF ( pressed < 12, CONCATENATEX ( 'Filter month', 'Filter month'[Month number], \",\" ), \"\" )",
+  "fmt": null,
+  "desc": "Month numbers on the pressed buttons, so the line chart can shade them.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Value by year",
+  "dax": "CALCULATE ( [Metric value], TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ) )",
+  "fmt": "#,0",
+  "desc": "Every year, for the chosen months.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Year is complete",
+  "dax": "VAR y = SELECTEDVALUE ( 'Date'[Year] )\nVAR n = CALCULATE ( MAX ( 'Filter year'[Months] ), ALL ( 'Filter year' ), 'Filter year'[Year] = y )\nRETURN\n    INT ( MAX ( 'Filter month'[Month number] ) <= n )",
+  "fmt": "0",
+  "desc": "0 when some of the chosen months are not in the data yet. Those years stay out of the average.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Top chain",
+  "dax": "MAXX ( TOPN ( 1, FILTER ( VALUES ( Store[Account] ), Store[Account] <> \"Independents and others\" ), [Value], DESC, Store[Account], ASC ), Store[Account] )",
+  "fmt": null,
+  "desc": "The largest named chain.",
+  "hidden": true
+ },
+ {
+  "folder": "Chosen metric",
+  "name": "Top chain value",
+  "dax": "VAR k = [Top chain]\nRETURN\n    CALCULATE ( [Value], Store[Account] = k )",
+  "fmt": "#,0",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Bottles text",
+  "dax": "VAR v = [Bottles]\nRETURN\n    SWITCH ( TRUE (), ISBLANK ( v ), \"–\", ABS ( v ) >= 999500, FORMAT ( v / 1000000, \"#,0.00\" ) & \" M\", ABS ( v ) >= 10000, FORMAT ( v / 1000, \"#,0.00\" ) & \" K\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Net sales text",
+  "dax": "VAR v = [Net sales]\nRETURN\n    SWITCH ( TRUE (), ISBLANK ( v ), \"–\", ABS ( v ) >= 999500, FORMAT ( v / 1000000, \"$#,0.00\" ) & \" M\", ABS ( v ) >= 10000, FORMAT ( v / 1000, \"$#,0.00\" ) & \" K\", FORMAT ( v, \"$#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Sales per store text",
+  "dax": "VAR v = [Sales per store]\nRETURN\n    SWITCH ( TRUE (), ISBLANK ( v ), \"–\", ABS ( v ) >= 999500, FORMAT ( v / 1000000, \"$#,0.00\" ) & \" M\", ABS ( v ) >= 10000, FORMAT ( v / 1000, \"$#,0.00\" ) & \" K\", FORMAT ( v, \"$#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Orders text",
+  "dax": "VAR v = [Orders]\nRETURN\n    SWITCH ( TRUE (), ISBLANK ( v ), \"–\", ABS ( v ) >= 999500, FORMAT ( v / 1000000, \"#,0.00\" ) & \" M\", ABS ( v ) >= 10000, FORMAT ( v / 1000, \"#,0.00\" ) & \" K\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Bottles change text",
+  "dax": "VAR p = [Bottles change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Buying stores change text",
+  "dax": "VAR p = [Buying stores change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Net sales change text",
+  "dax": "VAR p = [Net sales change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Sales per store change text",
+  "dax": "VAR p = [Sales per store change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Price per bottle change text",
+  "dax": "VAR p = [Price per bottle change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Orders change text",
+  "dax": "VAR p = [Orders change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": "Against the same months one year earlier.",
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "New stores text",
+  "dax": "VAR v = [New stores]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Buying stores text",
+  "dax": "VAR v = [Buying stores]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Products listed text",
+  "dax": "VAR v = [Products listed]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Products sold text",
+  "dax": "VAR v = [Products sold]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Products unsold text",
+  "dax": "VAR v = [Products unsold]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Stores down text",
+  "dax": "VAR v = [Stores down]\nRETURN\n    IF ( ISBLANK ( v ), \"–\", FORMAT ( v, \"#,0\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Drivers",
+  "name": "Change",
+  "dax": "IF ( NOT ISBLANK ( [Net sales LY] ), [Net sales] - [Net sales LY] )",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "Net sales against the same months one year earlier.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Volume effect",
+  "dax": "( [Bottles] - [Bottles LY] ) * [Price per bottle LY]",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "Change in bottles at last year's average price.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Price effect",
+  "dax": "SUMX (\n    VALUES ( Sales[ProductKey] ),\n    VAR q1 = [Bottles]\n    VAR q0 = [Bottles LY]\n    RETURN\n        IF ( q1 > 0 && q0 > 0, [Net sales] - q1 * DIVIDE ( [Net sales LY], q0 ) )\n)",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "Price change of products sold in both years, at this year's bottles.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Mix effect",
+  "dax": "[Change] - [Volume effect] - [Price effect]",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "The rest: stores buying dearer or cheaper products, and products that are new or gone.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Lost stores",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    IF ( NOT ISEMPTY ( lyStores ), COUNTROWS ( EXCEPT ( lyStores, nowStores ) ) + 0 )",
+  "fmt": "#,0",
+  "desc": "Bought in the same months last year, not in the period.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "New store sales",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    IF ( NOT ISEMPTY ( lyStores ), CALCULATE ( [Net sales], EXCEPT ( nowStores, lyStores ) ) )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Lost store sales LY",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    CALCULATE ( [Net sales LY], EXCEPT ( lyStores, nowStores ) )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "What the lost stores bought last year.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Same store gains",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), \"d\", [Net sales] - [Net sales LY] )\nRETURN\n    SUMX ( FILTER ( both, [d] > 0 ), [d] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Added by stores that bought in both years and spent more.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Same store losses",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), \"d\", [Net sales] - [Net sales LY] )\nRETURN\n    SUMX ( FILTER ( both, [d] < 0 ), [d] )",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "Lost by stores that bought in both years and spent less.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Same store change",
+  "dax": "[Same store gains] + [Same store losses]",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": "Stores that bought in both years.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Same store change %",
+  "dax": "DIVIDE ( [Same store change], [Net sales LY] - [Lost store sales LY] )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": "Growth without the effect of new and lost stores.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "Stores down share",
+  "dax": "DIVIDE ( [Stores down], [Stores down] + [Stores up] )",
+  "fmt": "0.0%",
+  "desc": "Of the stores that bought in both years.",
+  "hidden": false
+ },
+ {
+  "folder": "Drivers",
+  "name": "State change %",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR a = CALCULATE ( SUM ( 'State benchmark'[StateSalesValue] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR b = CALCULATE ( SUM ( 'State benchmark'[StateSalesValue] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nRETURN\n    DIVIDE ( a - b, b )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": "Growth of the whole state. Safe to show to every manager.",
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Stores to call",
+  "dax": "ROUNDUP ( [Stores down] / 10, 0 )",
+  "fmt": "#,0",
+  "desc": "The tenth of the falling stores that lost the most sales.",
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Stores to call losses",
+  "dax": "VAR y = [Chosen year]\nVAR n = [Months in year]\nVAR nowStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR lyStores = CALCULATETABLE ( VALUES ( Sales[StoreKey] ), 'Date'[Year] = y - 1, TREATAS ( VALUES ( 'Filter month'[Month number] ), 'Date'[Month number] ), 'Date'[Month number] <= n )\nVAR both = ADDCOLUMNS ( INTERSECT ( nowStores, lyStores ), \"d\", [Net sales] - [Net sales LY] )\nVAR down = FILTER ( both, [d] < 0 )\nRETURN\n    SUMX ( TOPN ( ROUNDUP ( COUNTROWS ( down ) / 10, 0 ), down, [d], ASC ), [d] )",
+  "fmt": "+\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Stores to call share",
+  "dax": "DIVIDE ( [Stores to call losses], [Same store losses] )",
+  "fmt": "0.0%",
+  "desc": "Their share of all sales lost by falling stores.",
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Half won back",
+  "dax": "- [Stores to call losses] / 2",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "A what-if: these stores return half of what they lost.",
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Half won back %",
+  "dax": "DIVIDE ( [Half won back], [Net sales] )",
+  "fmt": "0.0%",
+  "desc": null,
+  "hidden": false
+ },
+ {
+  "folder": "Actions",
+  "name": "Call now",
+  "dax": "VAR leaders = TOPN ( 6, FILTER ( ADDCOLUMNS ( ALLSELECTED ( Store[Store] ), \"a\", [Net sales], \"b\", [Net sales LY] ), [a] > 0 && [a] < [b] ), [b] - [a], DESC )\nRETURN\n    IF ( SELECTEDVALUE ( Store[Store] ) IN SELECTCOLUMNS ( leaders, \"s\", Store[Store] ), [Net sales] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": "Blank for every store but the six that lost the most.",
+  "hidden": true
+ },
+ {
+  "folder": "Actions",
+  "name": "Call last year",
+  "dax": "VAR leaders = TOPN ( 6, FILTER ( ADDCOLUMNS ( ALLSELECTED ( Store[Store] ), \"a\", [Net sales], \"b\", [Net sales LY] ), [a] > 0 && [a] < [b] ), [b] - [a], DESC )\nRETURN\n    IF ( SELECTEDVALUE ( Store[Store] ) IN SELECTCOLUMNS ( leaders, \"s\", Store[Store] ), [Net sales LY] )",
+  "fmt": "\\$#,0;-\\$#,0;\\$0",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Actions",
+  "name": "Places growing text",
+  "dax": "VAR r = FILTER ( ADDCOLUMNS ( VALUES ( Region[Region] ), \"g\", [Net sales change %] ), NOT ISBLANK ( [g] ) )\nVAR c = FILTER ( ADDCOLUMNS ( VALUES ( County[County] ), \"g\", [Net sales change %] ), NOT ISBLANK ( [g] ) )\nVAR many = COUNTROWS ( VALUES ( Region[Region] ) ) > 1\nVAR total = IF ( many, COUNTROWS ( r ), COUNTROWS ( c ) )\nRETURN\n    IF ( total > 0, IF ( many, COUNTROWS ( FILTER ( r, [g] > 0 ) ), COUNTROWS ( FILTER ( c, [g] > 0 ) ) ) + 0 & \" of \" & total, \"–\" )",
+  "fmt": null,
+  "desc": "Regions that beat last year, or counties when one region is in view.",
+  "hidden": true
+ },
+ {
+  "folder": "Actions",
+  "name": "Places label",
+  "dax": "IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, \"Regions\", \"Counties\" ) & \" Growing\"",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Actions",
+  "name": "Best place",
+  "dax": "VAR r = TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Region[Region] ), \"g\", [Net sales change %] ), NOT ISBLANK ( [g] ) ), [g], DESC, Region[Region], ASC )\nVAR c = TOPN ( 1, FILTER ( ADDCOLUMNS ( TOPN ( 9, VALUES ( County[County] ), [Net sales LY], DESC ), \"g\", [Net sales change %] ), NOT ISBLANK ( [g] ) ), [g], DESC, County[County], ASC )\nRETURN\n    IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, MAXX ( r, Region[Region] ), MAXX ( c, County[County] ) )",
+  "fmt": null,
+  "desc": "The region with the best growth, or the best of its nine largest counties when one region is in view.",
+  "hidden": true
+ },
+ {
+  "folder": "Actions",
+  "name": "Best place growth",
+  "dax": "IF ( COUNTROWS ( VALUES ( Region[Region] ) ) > 1, MAXX ( VALUES ( Region[Region] ), [Net sales change %] ), MAXX ( TOPN ( 9, VALUES ( County[County] ), [Net sales LY], DESC ), [Net sales change %] ) )",
+  "fmt": "+0.0%;-0.0%;0.0%",
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Change text",
+  "dax": "VAR v = [Change]\nVAR a = ABS ( v )\nRETURN\n    IF ( ISBLANK ( v ), \"–\", IF ( v < 0, \"−\", \"+\" ) & SWITCH ( TRUE (), ISBLANK ( a ), \"–\", ABS ( a ) >= 999500, FORMAT ( a / 1000000, \"$#,0.00\" ) & \" M\", ABS ( a ) >= 10000, FORMAT ( a / 1000, \"$#,0.0\" ) & \" K\", FORMAT ( a, \"$#,0\" ) ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Same store change text",
+  "dax": "VAR v = [Same store change]\nVAR a = ABS ( v )\nRETURN\n    IF ( ISBLANK ( v ), \"–\", IF ( v < 0, \"−\", \"+\" ) & SWITCH ( TRUE (), ISBLANK ( a ), \"–\", ABS ( a ) >= 999500, FORMAT ( a / 1000000, \"$#,0.00\" ) & \" M\", ABS ( a ) >= 10000, FORMAT ( a / 1000, \"$#,0.0\" ) & \" K\", FORMAT ( a, \"$#,0\" ) ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Same store change % text",
+  "dax": "VAR p = [Same store change %]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "Stores down share text",
+  "dax": "VAR p = [Stores down share]\nRETURN\n    IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"0.0%\" ) & \" of them\" )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ },
+ {
+  "folder": "Text",
+  "name": "State change text",
+  "dax": "VAR p = [State change %]\nRETURN\n    \"State \" & IF ( ISBLANK ( p ), \"–\", FORMAT ( p, \"+0.0%;−0.0%;0.0%\" ) )",
+  "fmt": null,
+  "desc": null,
+  "hidden": true
+ }
+]

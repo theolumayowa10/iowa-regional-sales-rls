@@ -1,0 +1,365 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "largest_chain",
+  "position": {
+    "x": 60.2,
+    "y": 721.4,
+    "z": 1032,
+    "height": 319.0,
+    "width": 403.7,
+    "tabOrder": 1032
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Top chain"
+                }
+              },
+              "queryRef": "Key measures.Top chain",
+              "nativeQueryRef": "Top chain"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Top chain value"
+                }
+              },
+              "queryRef": "Key measures.Top chain value",
+              "nativeQueryRef": "Top chain value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value"
+                }
+              },
+              "queryRef": "Key measures.Value",
+              "nativeQueryRef": "Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric name"
+                }
+              },
+              "queryRef": "Key measures.Metric name",
+              "nativeQueryRef": "Metric name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric unit"
+                }
+              },
+              "queryRef": "Key measures.Metric unit",
+              "nativeQueryRef": "Metric unit"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":404,\"height\":319,\"padding\":0,\"autosize\":\"none\",\"signals\":[],\"data\":[{\"name\":\"dataset\"},{\"name\":\"one\",\"source\":\"dataset\",\"transform\":[{\"type\":\"window\",\"ops\":[\"row_number\"],\"as\":[\"_n\"]},{\"type\":\"filter\",\"expr\":\"datum._n == 1\"}]}],\"scales\":[],\"marks\":[{\"type\":\"group\",\"encode\":{\"update\":{\"x\":{\"value\":-60.2},\"y\":{\"value\":-721.4}}},\"marks\":[{\"type\":\"arc\",\"encode\":{\"update\":{\"startAngle\":{\"value\":0},\"endAngle\":{\"value\":6.2832},\"fill\":{\"value\":\"#D9D9D9\"},\"x\":{\"value\":162.6633},\"y\":{\"value\":868.675},\"innerRadius\":{\"value\":64},\"outerRadius\":{\"value\":80}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"arc\",\"encode\":{\"update\":{\"startAngle\":{\"value\":0},\"endAngle\":{\"signal\":\"6.2832 * (data(''one'')[0][''Top chain value''] / data(''one'')[0][''Value''])\"},\"fill\":{\"value\":\"#4DC0F6\"},\"x\":{\"value\":162.6633},\"y\":{\"value\":868.675},\"innerRadius\":{\"value\":64},\"outerRadius\":{\"value\":80}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":352.2726},\"y\":{\"value\":781.9889999999999},\"text\":{\"signal\":\"data(''one'')[0][''Top chain''] + '' makes up''\"},\"fontSize\":{\"value\":20},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":352.2726},\"y\":{\"value\":817.9889999999999},\"text\":{\"signal\":\"(isValid(data(''one'')[0][''Top chain value''] / data(''one'')[0][''Value'']) ? format(data(''one'')[0][''Top chain value''] / data(''one'')[0][''Value''], ''.1%'') : ''–'')\"},\"fontSize\":{\"value\":30},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#4DC0F6\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":352.2726},\"y\":{\"value\":845.9889999999999},\"text\":{\"signal\":\"''of '' + data(''one'')[0][''Metric name'']\"},\"fontSize\":{\"value\":20},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"value\":276.2726},\"y\":{\"value\":906.675},\"width\":{\"value\":12},\"height\":{\"value\":12},\"fill\":{\"value\":\"#4DC0F6\"}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":296.2726},\"y\":{\"value\":917.675},\"text\":{\"signal\":\"data(''one'')[0][''Top chain''] + '' '' + (!isValid(data(''one'')[0][''Top chain value'']) ? ''–'' : abs(data(''one'')[0][''Top chain value'']) >= 999500 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Top chain value'']/1e6, '',.2f'') + '' M'' : abs(data(''one'')[0][''Top chain value'']) >= 1000 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Top chain value'']/1e3, '',.1f'') + '' K'' : data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Top chain value''], '',.0f''))\"},\"fontSize\":{\"value\":18},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"value\":276.2726},\"y\":{\"value\":934.675},\"width\":{\"value\":12},\"height\":{\"value\":12},\"fill\":{\"value\":\"#BFBFBF\"}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":296.2726},\"y\":{\"value\":945.675},\"text\":{\"signal\":\"''Others '' + (!isValid((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value''])) ? ''–'' : abs((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value''])) >= 999500 ? data(''one'')[0][''Metric unit''] + format((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value''])/1e6, '',.2f'') + '' M'' : abs((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value''])) >= 1000 ? data(''one'')[0][''Metric unit''] + format((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value''])/1e3, '',.1f'') + '' K'' : data(''one'')[0][''Metric unit''] + format((data(''one'')[0][''Value''] - data(''one'')[0][''Top chain value'']), '',.0f''))\"},\"fontSize\":{\"value\":18},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false}]}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "display": [
+        {
+          "properties": {}
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Top chain\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Top chain value\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric name\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric unit\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false}}'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "319D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "404D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of the largest chain'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

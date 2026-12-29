@@ -1,0 +1,35 @@
+/// Buttons that choose the year. Not related to Date, so the year chart can keep every year in view.
+table 'Filter year'
+	lineageTag: ff4ab1a6-eed0-5383-8635-89d998ee6b43
+
+	column Year
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 5142cbec-4979-5c87-b0d2-1b7627e76c98
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	/// Months of that year in the data.
+	column Months
+		dataType: int64
+		isHidden
+		lineageTag: 7ad7422d-573d-5d6f-a81a-553e58ff3f7f
+		summarizeBy: none
+		sourceColumn: Months
+
+		annotation SummarizationSetBy = User
+
+	partition 'Filter year' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromList({2023..Date.Year(LastMonth)}, Splitter.SplitByNothing(), {"Year"}),
+				    Months = Table.AddColumn(Source, "Months", each if [Year] < Date.Year(LastMonth) then 12 else Date.Month(LastMonth), Int64.Type),
+				    Typed = Table.TransformColumnTypes(Months, {{"Year", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

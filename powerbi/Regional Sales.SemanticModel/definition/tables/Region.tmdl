@@ -1,0 +1,33 @@
+/// Nine sales regions, based on the USDA crop reporting districts of Iowa. Row-level security is applied here.
+table Region
+	lineageTag: bbcf4cd5-034a-5a12-9012-f872d5db1c49
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 18d75f16-f879-5ac0-8efb-858b8747b21a
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	column Region
+		dataType: string
+		lineageTag: cc03c133-3567-52d0-b162-fb9fb5ab6dd6
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = User
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "region.parquet")),
+				    Columns = Table.SelectColumns(Source, {"RegionKey", "Region"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"RegionKey", Int64.Type}, {"Region", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

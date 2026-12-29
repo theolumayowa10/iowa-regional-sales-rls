@@ -1,0 +1,34 @@
+/// Buttons that choose months. Not related to Date, so the month line can keep the whole year in view.
+table 'Filter month'
+	lineageTag: 44714d94-3244-5c2d-a4bb-809e65f92bd4
+
+	column 'Month number'
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 676e6e09-4a37-52ba-85bb-2372c18299a3
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 0b2c6dd7-52b8-5793-8df1-192f3f24f7d4
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = User
+
+	partition 'Filter month' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromList({1..12}, Splitter.SplitByNothing(), {"MonthNumber"}),
+				    Named = Table.AddColumn(Source, "Month", each Date.ToText(#date(2024, [MonthNumber], 1), [Format = "MMM", Culture = "en-US"]), type text),
+				    Typed = Table.TransformColumnTypes(Named, {{"MonthNumber", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,365 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "growth_against_the_state",
+  "position": {
+    "x": 618,
+    "y": 478,
+    "z": 1020,
+    "height": 290,
+    "width": 720,
+    "tabOrder": 1020
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Region"
+                    }
+                  },
+                  "Property": "Region"
+                }
+              },
+              "queryRef": "Region.Region",
+              "nativeQueryRef": "Region"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "County"
+                    }
+                  },
+                  "Property": "County"
+                }
+              },
+              "queryRef": "County.County",
+              "nativeQueryRef": "County"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Net sales"
+                }
+              },
+              "queryRef": "Key measures.Net sales",
+              "nativeQueryRef": "Net sales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Net sales LY"
+                }
+              },
+              "queryRef": "Key measures.Net sales LY",
+              "nativeQueryRef": "Net sales LY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "State change %"
+                }
+              },
+              "queryRef": "Key measures.State change %",
+              "nativeQueryRef": "State change %"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":720,\"height\":290,\"padding\":0,\"autosize\":\"none\",\"signals\":[],\"data\":[{\"name\":\"dataset\"},{\"name\":\"one\",\"source\":\"dataset\",\"transform\":[{\"type\":\"window\",\"ops\":[\"row_number\"],\"as\":[\"_n\"]},{\"type\":\"filter\",\"expr\":\"datum._n == 1\"}]},{\"name\":\"count\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"isValid(datum[''Net sales LY''])\"},{\"type\":\"aggregate\",\"ops\":[\"distinct\"],\"fields\":[\"Region\"],\"as\":[\"n\"]}]},{\"name\":\"r\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"isValid(datum[''Net sales LY'']) && isValid(datum[''Net sales''])\"},{\"type\":\"formula\",\"as\":\"p\",\"expr\":\"data(''count'')[0].n > 1 ? datum[''Region''] : datum[''County'']\"},{\"type\":\"aggregate\",\"groupby\":[\"p\"],\"ops\":[\"sum\",\"sum\"],\"fields\":[\"Net sales\",\"Net sales LY\"],\"as\":[\"a\",\"l\"]},{\"type\":\"window\",\"sort\":{\"field\":\"l\",\"order\":\"descending\"},\"ops\":[\"row_number\"],\"as\":[\"n\"]},{\"type\":\"filter\",\"expr\":\"datum.n <= (data(''count'')[0].n > 1 ? 9 : 9)\"},{\"type\":\"formula\",\"as\":\"g\",\"expr\":\"datum.a / datum.l - 1\"},{\"type\":\"window\",\"sort\":{\"field\":\"g\",\"order\":\"descending\"},\"ops\":[\"row_number\"],\"as\":[\"i\"]},{\"type\":\"joinaggregate\",\"ops\":[\"count\",\"min\",\"max\"],\"fields\":[\"p\",\"g\",\"g\"],\"as\":[\"k\",\"mn\",\"mx\"]},{\"type\":\"formula\",\"as\":\"s\",\"expr\":\"data(''one'')[0][''State change %'']\"},{\"type\":\"formula\",\"as\":\"lo\",\"expr\":\"min(datum.mn, datum.s, 0)\"},{\"type\":\"formula\",\"as\":\"hi\",\"expr\":\"max(datum.mx, datum.s, 0)\"},{\"type\":\"formula\",\"as\":\"st\",\"expr\":\"664 / datum.k\"},{\"type\":\"formula\",\"as\":\"cx\",\"expr\":\"646 + datum.st * (datum.i - .5)\"},{\"type\":\"formula\",\"as\":\"w\",\"expr\":\"split(data(''count'')[0].n > 1 ? replace(datum.p, /^(North|South)(east|west)$/, ''$1$2'') : datum.p, '' '')\"},{\"type\":\"collect\",\"sort\":{\"field\":\"i\"}}]},{\"name\":\"f\",\"source\":\"r\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.i == 1\"}]}],\"scales\":[],\"marks\":[{\"type\":\"group\",\"encode\":{\"update\":{\"x\":{\"value\":-618},\"y\":{\"value\":-478}}},\"marks\":[{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":646},\"y\":{\"value\":523},\"text\":{\"signal\":\"datum.p + (data(''count'')[0].n > 1 ? '''' : '' County'')\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"f\"},\"name\":\"h0\",\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.bounds.x2 + 5\"},\"y\":{\"value\":523},\"text\":{\"signal\":\"data(''f'')[0].g - data(''f'')[0].s >= 0 ? ''beat the state by'' : ''trailed the state by''\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"h0\"},\"name\":\"h1\",\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.bounds.x2 + 5\"},\"y\":{\"value\":523},\"text\":{\"signal\":\"format(abs(data(''f'')[0].g - data(''f'')[0].s) * 100, ''.1f'')\"},\"fontSize\":{\"value\":28},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#E0F354\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"h1\"},\"name\":\"h2\",\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.bounds.x2 + 5\"},\"y\":{\"value\":523},\"text\":{\"signal\":\"''points''\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"h2\"},\"interactive\":false},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.cx - 21\"},\"width\":{\"value\":42},\"y\":{\"signal\":\"min(690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112, 690 - (0 - datum.lo) / max(datum.hi - datum.lo, .0001) * 112)\"},\"y2\":{\"signal\":\"max(690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112, 690 - (0 - datum.lo) / max(datum.hi - datum.lo, .0001) * 112)\"},\"fill\":{\"signal\":\"datum.g >= datum.s ? ''#E0F354'' : ''#525C76''\"},\"tooltip\":{\"signal\":\"{''Place'': datum.p, ''Growth'': format(datum.g, ''+.1%''), ''State'': format(datum.s, ''+.1%''), ''Net sales'': (!isValid(datum.a) ? ''–'' : abs(datum.a) >= 999500 ? ''$'' + format(datum.a/1e6, '',.2f'') + '' M'' : abs(datum.a) >= 1000 ? ''$'' + format(datum.a/1e3, '',.1f'') + '' K'' : ''$'' + format(datum.a, '',.0f''))}\"}}},\"from\":{\"data\":\"r\"}},{\"type\":\"rule\",\"encode\":{\"update\":{\"x\":{\"value\":646},\"x2\":{\"value\":1310},\"y\":{\"signal\":\"690 - (0 - datum.lo) / max(datum.hi - datum.lo, .0001) * 112\"},\"stroke\":{\"value\":\"#8D95A8\"},\"strokeWidth\":{\"value\":1.2}}},\"interactive\":false,\"from\":{\"data\":\"f\"}},{\"type\":\"rule\",\"encode\":{\"update\":{\"x\":{\"value\":646},\"x2\":{\"value\":1310},\"y\":{\"signal\":\"690 - (datum.s - datum.lo) / max(datum.hi - datum.lo, .0001) * 112\"},\"stroke\":{\"value\":\"#C7CCD6\"},\"strokeWidth\":{\"value\":1.6},\"strokeDash\":{\"value\":[5,4]}}},\"interactive\":false,\"from\":{\"data\":\"f\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":1310},\"y\":{\"value\":552},\"text\":{\"signal\":\"''State '' + format(datum.s, ''+.1%'')\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"right\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"f\"},\"interactive\":false},{\"type\":\"rule\",\"encode\":{\"update\":{\"x\":{\"value\":1188},\"x2\":{\"value\":1212},\"y\":{\"value\":547},\"stroke\":{\"value\":\"#C7CCD6\"},\"strokeWidth\":{\"value\":1.6},\"strokeDash\":{\"value\":[5,4]}}},\"interactive\":false,\"from\":{\"data\":\"f\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.cx\"},\"y\":{\"signal\":\"datum.g >= 0 ? 690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112 - 8 : 690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112 + 19\"},\"text\":{\"signal\":\"format(datum.g, ''+.1%'')\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"},\"stroke\":{\"value\":\"#141926\"},\"strokeWidth\":{\"value\":6}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.cx\"},\"y\":{\"signal\":\"datum.g >= 0 ? 690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112 - 8 : 690 - (datum.g - datum.lo) / max(datum.hi - datum.lo, .0001) * 112 + 19\"},\"text\":{\"signal\":\"format(datum.g, ''+.1%'')\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#C7CCD6\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.cx\"},\"y\":{\"value\":730},\"text\":{\"signal\":\"datum.w\"},\"fontSize\":{\"value\":16},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#8D95A8\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"},\"lineHeight\":{\"value\":17},\"limit\":{\"signal\":\"datum.st - 4\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":646},\"y\":{\"value\":523},\"text\":{\"signal\":\"''No earlier year to compare with''\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#8D95A8\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"opacity\":{\"signal\":\"length(data(''f'')) > 0 ? 0 : 1\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false}]}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "display": [
+        {
+          "properties": {}
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Region\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"County\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Net sales\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Net sales LY\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"State change %\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false}}'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "290D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "720D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Growth of each region, or county, against the growth of the state'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

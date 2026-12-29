@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Regional Sales RLS Dark"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f7696fb4-c0ec-52e4-b398-dad811377ec5"
+  }
+}

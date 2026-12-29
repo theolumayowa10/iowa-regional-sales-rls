@@ -1,0 +1,36 @@
+/// State net sales by month. Not filtered by security, so a manager can compare a region with the state without seeing any other region.
+table 'State benchmark'
+	isHidden
+	lineageTag: f955c4d5-56d5-5d9e-88ad-9f440dbe8451
+
+	column 'Month start'
+		dataType: dateTime
+		isHidden
+		lineageTag: 34723c1a-82ce-5f6f-a288-acacf74422ad
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StateSalesValue
+		dataType: decimal
+		isHidden
+		lineageTag: 635ca682-10c4-5bfa-b6c5-8ee698174d7c
+		summarizeBy: none
+		sourceColumn: StateSalesValue
+
+		annotation SummarizationSetBy = User
+
+	partition 'State benchmark' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "state_benchmark.parquet")),
+				    Columns = Table.SelectColumns(Source, {"MonthStart", "StateSalesValue"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"MonthStart", type date}, {"StateSalesValue", Currency.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

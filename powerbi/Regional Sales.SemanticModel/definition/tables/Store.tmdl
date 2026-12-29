@@ -1,0 +1,88 @@
+/// Shops that buy from the state. Licences at the same address that follow each other are joined, so a change of owner is not a lost store.
+table Store
+	lineageTag: 6c09061d-945d-5dad-976a-da95feeea30a
+
+	column StoreKey
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 43ee4803-4d0a-5ce3-be58-0a8a495058d2
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+		annotation SummarizationSetBy = User
+
+	column 'Store number'
+		dataType: string
+		lineageTag: 91485702-2831-572e-a884-3cf35f07526f
+		summarizeBy: none
+		sourceColumn: StoreNumber
+
+		annotation SummarizationSetBy = User
+
+	/// Name and town, unique for each store.
+	column Store
+		dataType: string
+		lineageTag: 4ad0037a-deef-5ab9-aba3-316b2e88b7d0
+		summarizeBy: none
+		sourceColumn: Store
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: feffd6a4-2f21-5971-9683-2f29521483cb
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = User
+
+	/// Retail chain, read from the store name.
+	column Account
+		dataType: string
+		lineageTag: d4f6ee40-b3fe-5551-add5-47b8dc40db16
+		summarizeBy: none
+		sourceColumn: Chain
+
+		annotation SummarizationSetBy = User
+
+	/// Store numbers this shop has used since 2023. A shop that changed owner or licence stays one store.
+	column Licences
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ecabf70-fb71-5bed-b78f-368e80c53ec5
+		summarizeBy: none
+		sourceColumn: Licences
+
+		annotation SummarizationSetBy = User
+
+	column CountyKey
+		dataType: int64
+		isHidden
+		lineageTag: ed3b9be5-e81a-5eff-82f0-6041f228e52e
+		summarizeBy: none
+		sourceColumn: CountyKey
+
+		annotation SummarizationSetBy = User
+
+	/// The store's region. Used by row-level security so store names from other regions are hidden too.
+	column RegionKey
+		dataType: int64
+		isHidden
+		lineageTag: cb574fea-b326-53fc-be4b-b9db07174bc9
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	partition Store = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "store.parquet")),
+				    Columns = Table.SelectColumns(Source, {"StoreKey", "StoreNumber", "Store", "City", "Chain", "Licences", "CountyKey", "RegionKey"}),
+				    Typed = Table.TransformColumnTypes(Columns, {{"StoreKey", Int64.Type}, {"StoreNumber", type text}, {"Store", type text}, {"City", type text}, {"Chain", type text}, {"Licences", Int64.Type}, {"CountyKey", Int64.Type}, {"RegionKey", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,27 @@
+relationship 66943c2f-bffa-5adb-b3ac-fbe00dd28e93
+	fromColumn: County.RegionKey
+	toColumn: Region.RegionKey
+
+relationship 974129c7-86d4-5aa6-825a-a60f904aedb6
+	fromColumn: Sales.CountyKey
+	toColumn: County.CountyKey
+
+relationship 07909bcd-caee-5236-b287-51a09c569652
+	fromColumn: Sales.StoreKey
+	toColumn: Store.StoreKey
+
+relationship 098925e1-bfb4-5ad6-906d-1245d43f98d6
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship 40ef952b-af1b-5cce-8131-537e56e5a314
+	fromColumn: Sales.Date
+	toColumn: Date.Date
+
+relationship 8453c224-48a9-540a-8287-6b9b3997af75
+	fromColumn: Product.CategoryGroup
+	toColumn: Category.CategoryGroup
+
+relationship 5a7d9ffa-a825-5483-8b77-f35613756a3a
+	fromColumn: 'State benchmark'.'Month start'
+	toColumn: Date.Date

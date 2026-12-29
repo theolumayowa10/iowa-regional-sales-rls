@@ -1,0 +1,4 @@
+*.png binary
+*.parquet binary
+*.tmdl linguist-language=Text
+powerbi/*.Report/** linguist-generated

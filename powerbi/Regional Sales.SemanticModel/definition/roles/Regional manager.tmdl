@@ -1,0 +1,11 @@
+/// Everyone who reads the report. The User access table decides which regions each person sees.
+role 'Regional manager'
+	modelPermission: read
+
+	tablePermission Region = VAR allowed = CALCULATETABLE ( VALUES ( 'User access'[RegionKey] ), 'User access'[UserEmail] = USERPRINCIPALNAME () ) RETURN Region[RegionKey] IN allowed
+
+	tablePermission Store = VAR allowed = CALCULATETABLE ( VALUES ( 'User access'[RegionKey] ), 'User access'[UserEmail] = USERPRINCIPALNAME () ) RETURN Store[RegionKey] IN allowed
+
+	tablePermission 'User access' = 'User access'[UserEmail] = USERPRINCIPALNAME ()
+
+	annotation PBI_Id = 2361a81f63845b97acb115764cae59f0

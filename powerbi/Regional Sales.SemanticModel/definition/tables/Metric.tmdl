@@ -1,0 +1,29 @@
+/// The figure shown on the Time Analyses page.
+table Metric
+	lineageTag: c0ef3d54-2b81-55e7-8d70-e043180f543c
+
+	column 'Metric key'
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 9e0bb259-095b-5ce9-8bf4-48f480fc939b
+		summarizeBy: none
+		sourceColumn: MetricKey
+
+		annotation SummarizationSetBy = User
+
+	column Metric
+		dataType: string
+		lineageTag: a0db7806-991f-5df8-8dd2-fc9f7e1904c2
+		summarizeBy: none
+		sourceColumn: Metric
+		sortByColumn: 'Metric key'
+
+		annotation SummarizationSetBy = User
+
+	partition Metric = m
+		mode: import
+		source =
+				#table(type table [MetricKey = Int64.Type, Metric = text], {{1, "Net sales"}, {2, "Bottles"}, {3, "Orders"}})
+
+	annotation PBI_ResultType = Table

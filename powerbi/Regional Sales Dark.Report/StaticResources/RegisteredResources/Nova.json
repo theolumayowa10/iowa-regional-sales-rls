@@ -1,0 +1,72 @@
+{
+  "name": "Nova Dark",
+  "dataColors": [
+    "#E0F354",
+    "#C7CCD6",
+    "#C7CCD6",
+    "#C7CCD6",
+    "#38415A",
+    "#6F788E",
+    "#2A3247",
+    "#E0F354"
+  ],
+  "good": "#E0F354",
+  "neutral": "#6F788E",
+  "bad": "#C7CCD6",
+  "maximum": "#E0F354",
+  "center": "#141926",
+  "minimum": "#C7CCD6",
+  "background": "#141926",
+  "foreground": "#C7CCD6",
+  "tableAccent": "#E0F354",
+  "textClasses": {
+    "label": {
+      "fontFace": "Calibri",
+      "fontSize": 12,
+      "color": "#C7CCD6"
+    },
+    "callout": {
+      "fontFace": "Calibri",
+      "fontSize": 22,
+      "color": "#C7CCD6"
+    },
+    "title": {
+      "fontFace": "Calibri",
+      "fontSize": 15,
+      "color": "#C7CCD6"
+    },
+    "header": {
+      "fontFace": "Calibri",
+      "fontSize": 13,
+      "color": "#C7CCD6"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "visualTooltip": [
+          {
+            "background": {
+              "solid": {
+                "color": "#20273A"
+              }
+            },
+            "titleFontColor": {
+              "solid": {
+                "color": "#8D95A8"
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": "#C7CCD6"
+              }
+            },
+            "fontFamily": "Calibri",
+            "fontSize": 12,
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

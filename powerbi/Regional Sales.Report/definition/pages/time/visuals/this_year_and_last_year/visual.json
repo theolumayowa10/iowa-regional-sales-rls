@@ -1,0 +1,421 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "this_year_and_last_year",
+  "position": {
+    "x": 60.2,
+    "y": 411.1,
+    "z": 1028,
+    "height": 285.7,
+    "width": 687.8,
+    "tabOrder": 1028
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Week"
+                }
+              },
+              "queryRef": "Date.Week",
+              "nativeQueryRef": "Week"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value by week"
+                }
+              },
+              "queryRef": "Key measures.Value by week",
+              "nativeQueryRef": "Value by week"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value by week LY"
+                }
+              },
+              "queryRef": "Key measures.Value by week LY",
+              "nativeQueryRef": "Value by week LY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value total"
+                }
+              },
+              "queryRef": "Key measures.Value total",
+              "nativeQueryRef": "Value total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value LY total"
+                }
+              },
+              "queryRef": "Key measures.Value LY total",
+              "nativeQueryRef": "Value LY total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Chosen year"
+                }
+              },
+              "queryRef": "Key measures.Chosen year",
+              "nativeQueryRef": "Chosen year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Months pressed"
+                }
+              },
+              "queryRef": "Key measures.Months pressed",
+              "nativeQueryRef": "Months pressed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric name"
+                }
+              },
+              "queryRef": "Key measures.Metric name",
+              "nativeQueryRef": "Metric name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric unit"
+                }
+              },
+              "queryRef": "Key measures.Metric unit",
+              "nativeQueryRef": "Metric unit"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":688,\"height\":286,\"padding\":0,\"autosize\":\"none\",\"signals\":[],\"data\":[{\"name\":\"dataset\"},{\"name\":\"one\",\"source\":\"dataset\",\"transform\":[{\"type\":\"window\",\"ops\":[\"row_number\"],\"as\":[\"_n\"]},{\"type\":\"filter\",\"expr\":\"datum._n == 1\"}]},{\"name\":\"r\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"isValid(datum[''Value by week''])\"},{\"type\":\"window\",\"sort\":{\"field\":\"Week\"},\"ops\":[\"mean\",\"mean\"],\"fields\":[\"Value by week\",\"Value by week LY\"],\"frame\":[-3,0],\"as\":[\"a\",\"l\"]},{\"type\":\"formula\",\"as\":\"l\",\"expr\":\"isValid(datum[''Value by week LY'']) ? datum.l : null\"},{\"type\":\"formula\",\"as\":\"b\",\"expr\":\"isValid(datum.l) ? datum.l : datum.a\"},{\"type\":\"formula\",\"as\":\"lo_\",\"expr\":\"min(datum.a, datum.b)\"},{\"type\":\"formula\",\"as\":\"hi_\",\"expr\":\"max(datum.a, datum.b)\"},{\"type\":\"joinaggregate\",\"ops\":[\"min\"],\"fields\":[\"lo_\"],\"as\":[\"lo\"]},{\"type\":\"joinaggregate\",\"ops\":[\"max\"],\"fields\":[\"hi_\"],\"as\":[\"hi\"]},{\"type\":\"formula\",\"as\":\"raw\",\"expr\":\"max(datum.hi - datum.lo, 1) / 2.5\"},{\"type\":\"formula\",\"as\":\"ten\",\"expr\":\"pow(10, floor(log(datum.raw) / LN10))\"},{\"type\":\"formula\",\"as\":\"step\",\"expr\":\"datum.ten * (datum.raw / datum.ten > 5 ? 10 : datum.raw / datum.ten > 2 ? 5 : datum.raw / datum.ten > 1 ? 2 : 1)\"},{\"type\":\"formula\",\"as\":\"d0\",\"expr\":\"floor(datum.lo / datum.step) * datum.step\"},{\"type\":\"formula\",\"as\":\"d1\",\"expr\":\"ceil(datum.hi / datum.step) * datum.step\"},{\"type\":\"collect\",\"sort\":{\"field\":\"Week\"}}]},{\"name\":\"mon\",\"source\":\"one\",\"transform\":[{\"type\":\"formula\",\"as\":\"m\",\"expr\":\"sequence(0, 12)\"},{\"type\":\"flatten\",\"fields\":[\"m\"]},{\"type\":\"formula\",\"as\":\"d\",\"expr\":\"[1,32,60,91,121,152,182,213,244,274,305,335][datum.m]\"},{\"type\":\"formula\",\"as\":\"e\",\"expr\":\"[1,32,60,91,121,152,182,213,244,274,305,335][datum.m + 1] || 366\"},{\"type\":\"formula\",\"as\":\"on\",\"expr\":\"indexof(split(datum[''Months pressed''] || '''', '',''), '''' + (datum.m + 1)) >= 0\"},{\"type\":\"formula\",\"as\":\"l\",\"expr\":\"timeFormat(datetime(2024, datum.m, 1), ''%b'')\"}]},{\"name\":\"grid\",\"source\":\"one\",\"transform\":[{\"type\":\"formula\",\"as\":\"v\",\"expr\":\"sequence(data(''r'')[0].d0, data(''r'')[0].d1 + data(''r'')[0].step / 2, data(''r'')[0].step)\"},{\"type\":\"flatten\",\"fields\":[\"v\"]}]},{\"name\":\"last\",\"source\":\"r\",\"transform\":[{\"type\":\"window\",\"sort\":{\"field\":\"Week\",\"order\":\"descending\"},\"ops\":[\"row_number\"],\"as\":[\"n\"]},{\"type\":\"filter\",\"expr\":\"datum.n == 1\"}]}],\"scales\":[{\"name\":\"x\",\"domain\":[1,52],\"range\":[133.16199999999998,726.2934]},{\"name\":\"y\",\"domain\":{\"signal\":\"[data(''r'')[0].d0, data(''r'')[0].d1]\"},\"range\":[649.55,511.063],\"zero\":false}],\"marks\":[{\"type\":\"group\",\"encode\":{\"update\":{\"x\":{\"value\":-60.2},\"y\":{\"value\":-411.1}}},\"marks\":[{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"value\":83.4756},\"y\":{\"value\":432.178},\"width\":{\"value\":4},\"height\":{\"value\":50},\"fill\":{\"value\":\"#4DC0F6\"}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":98.4756},\"y\":{\"value\":456.178},\"text\":{\"signal\":\"(!isValid(data(''one'')[0][''Value total'']) ? ''–'' : abs(data(''one'')[0][''Value total'']) >= 999500 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value total'']/1e6, '',.2f'') + '' M'' : abs(data(''one'')[0][''Value total'']) >= 1000 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value total'']/1e3, '',.1f'') + '' K'' : data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value total''], '',.0f''))\"},\"fontSize\":{\"value\":29},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":98.4756},\"y\":{\"value\":479.178},\"text\":{\"signal\":\"data(''one'')[0][''Chosen year'']\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"value\":283.4756},\"y\":{\"value\":432.178},\"width\":{\"value\":4},\"height\":{\"value\":50},\"fill\":{\"value\":\"#A6A6A6\"}}},\"interactive\":false,\"from\":{\"data\":\"one\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":298.4756},\"y\":{\"value\":456.178},\"text\":{\"signal\":\"(!isValid(data(''one'')[0][''Value LY total'']) ? ''–'' : abs(data(''one'')[0][''Value LY total'']) >= 999500 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value LY total'']/1e6, '',.2f'') + '' M'' : abs(data(''one'')[0][''Value LY total'']) >= 1000 ? data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value LY total'']/1e3, '',.1f'') + '' K'' : data(''one'')[0][''Metric unit''] + format(data(''one'')[0][''Value LY total''], '',.0f''))\"},\"fontSize\":{\"value\":29},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#7F7F7F\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":298.4756},\"y\":{\"value\":479.178},\"text\":{\"signal\":\"data(''one'')[0][''Chosen year''] - 1\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":734.0569},\"y\":{\"value\":456.178},\"text\":{\"signal\":\"data(''one'')[0][''Metric name''] + '' by week''\"},\"fontSize\":{\"value\":18},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"right\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":734.0569},\"y\":{\"value\":479.178},\"text\":{\"signal\":\"''Four-week average''\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"right\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"interactive\":false},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''x'', clamp((datum.d - 1) / 7 + 1, 1, 52))\"},\"x2\":{\"signal\":\"scale(''x'', clamp((datum.e - 1) / 7 + 1, 1, 52))\"},\"y\":{\"value\":511.063},\"y2\":{\"value\":649.55},\"fill\":{\"value\":\"#4DC0F6\"},\"fillOpacity\":{\"signal\":\"datum.on ? .16 : 0\"}}},\"interactive\":false,\"from\":{\"data\":\"mon\"}},{\"type\":\"rule\",\"encode\":{\"update\":{\"x\":{\"value\":129.16199999999998},\"x2\":{\"value\":732.2934},\"y\":{\"signal\":\"scale(''y'', datum.v)\"},\"stroke\":{\"value\":\"#DEDEDE\"},\"strokeWidth\":{\"value\":1}}},\"interactive\":false,\"from\":{\"data\":\"grid\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":121.16199999999998},\"y\":{\"signal\":\"scale(''y'', datum.v) + 5\"},\"text\":{\"signal\":\"data(''r'')[0].d1 >= 999500 ? format(datum.v / 1e6, data(''r'')[0].step % 1e6 ? '',.1f'' : '',.0f'') + '' M'' : data(''r'')[0].d1 >= 1000 ? format(datum.v / 1e3, data(''r'')[0].step % 1e3 ? '',.1f'' : '',.0f'') + '' K'' : format(datum.v, '',.0f'')\"},\"fontSize\":{\"value\":16},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#595959\"},\"align\":{\"value\":\"right\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"grid\"},\"interactive\":false},{\"type\":\"area\",\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"Week\"},\"y\":{\"scale\":\"y\",\"field\":\"hi_\"},\"y2\":{\"scale\":\"y\",\"field\":\"b\"},\"fill\":{\"value\":\"#4DC0F6\"},\"fillOpacity\":{\"value\":0.28}}},\"interactive\":false,\"from\":{\"data\":\"r\"}},{\"type\":\"area\",\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"Week\"},\"y\":{\"scale\":\"y\",\"field\":\"lo_\"},\"y2\":{\"scale\":\"y\",\"field\":\"b\"},\"fill\":{\"value\":\"#A6A6A6\"},\"fillOpacity\":{\"value\":0.28}}},\"interactive\":false,\"from\":{\"data\":\"r\"}},{\"type\":\"line\",\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"Week\"},\"y\":{\"scale\":\"y\",\"field\":\"l\"},\"stroke\":{\"value\":\"#A6A6A6\"},\"strokeWidth\":{\"value\":2},\"defined\":{\"signal\":\"isValid(datum.l)\"},\"strokeJoin\":{\"value\":\"round\"}}},\"interactive\":false,\"from\":{\"data\":\"r\"}},{\"type\":\"line\",\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"Week\"},\"y\":{\"scale\":\"y\",\"field\":\"a\"},\"stroke\":{\"value\":\"#4DC0F6\"},\"strokeWidth\":{\"value\":3.4},\"strokeJoin\":{\"value\":\"round\"},\"strokeCap\":{\"value\":\"round\"}}},\"interactive\":false,\"from\":{\"data\":\"r\"}},{\"type\":\"symbol\",\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"Week\"},\"y\":{\"scale\":\"y\",\"field\":\"a\"},\"size\":{\"value\":110},\"fill\":{\"value\":\"#4DC0F6\"},\"stroke\":{\"value\":\"#FFFFFF\"},\"strokeWidth\":{\"value\":2}}},\"interactive\":false,\"from\":{\"data\":\"last\"}},{\"type\":\"rect\",\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''x'', datum.Week) - 3.5\"},\"width\":{\"value\":7},\"y\":{\"value\":511.063},\"y2\":{\"value\":649.55},\"fill\":{\"value\":\"#FFFFFF\"},\"fillOpacity\":{\"value\":0.001},\"tooltip\":{\"signal\":\"{''Week'': datum.Week, ''This year'': (!isValid(datum[''Value by week'']) ? ''–'' : abs(datum[''Value by week'']) >= 999500 ? datum[''Metric unit''] + format(datum[''Value by week'']/1e6, '',.2f'') + '' M'' : abs(datum[''Value by week'']) >= 1000 ? datum[''Metric unit''] + format(datum[''Value by week'']/1e3, '',.1f'') + '' K'' : datum[''Metric unit''] + format(datum[''Value by week''], '',.0f'')), ''Last year'': (!isValid(datum[''Value by week LY'']) ? ''–'' : abs(datum[''Value by week LY'']) >= 999500 ? datum[''Metric unit''] + format(datum[''Value by week LY'']/1e6, '',.2f'') + '' M'' : abs(datum[''Value by week LY'']) >= 1000 ? datum[''Metric unit''] + format(datum[''Value by week LY'']/1e3, '',.1f'') + '' K'' : datum[''Metric unit''] + format(datum[''Value by week LY''], '',.0f''))}\"}}},\"from\":{\"data\":\"r\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"(scale(''x'', clamp((datum.d - 1) / 7 + 1, 1, 52)) + scale(''x'', clamp((datum.e - 1) / 7 + 1, 1, 52))) / 2\"},\"y\":{\"value\":674.092},\"text\":{\"signal\":\"datum.l\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"signal\":\"datum.on ? ''bold'' : ''normal''\"},\"fill\":{\"signal\":\"datum.on ? ''#262626'' : ''#595959''\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"mon\"},\"interactive\":false}]}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "display": [
+        {
+          "properties": {}
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Week\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value by week\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value by week LY\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value total\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value LY total\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Chosen year\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Months pressed\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric name\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric unit\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false}}'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "286D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "688D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'This year against last year, week by week'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

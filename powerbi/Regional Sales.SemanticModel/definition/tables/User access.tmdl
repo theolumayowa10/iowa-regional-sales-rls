@@ -1,0 +1,32 @@
+/// Who may see which region. Read by the security role. Demo accounts.
+table 'User access'
+	isHidden
+	lineageTag: 1a5b33ce-37e1-586b-94f2-bc34af3b4a7c
+
+	column UserEmail
+		dataType: string
+		lineageTag: 36a7aa05-a11c-545c-b5d1-dc8912fa26cf
+		summarizeBy: none
+		sourceColumn: UserEmail
+
+		annotation SummarizationSetBy = User
+
+	column RegionKey
+		dataType: int64
+		lineageTag: 2dbe3cf9-9670-5a94-b8b0-6ee55a4fb49d
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	partition 'User access' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "user_access.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"UserEmail", type text}, {"RegionKey", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

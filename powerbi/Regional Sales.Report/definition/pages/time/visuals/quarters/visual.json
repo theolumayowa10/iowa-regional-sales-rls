@@ -1,0 +1,365 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "quarters",
+  "position": {
+    "x": 481.0,
+    "y": 721.4,
+    "z": 1033,
+    "height": 319.0,
+    "width": 714.2,
+    "tabOrder": 1033
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Quarter"
+                }
+              },
+              "queryRef": "Date.Quarter",
+              "nativeQueryRef": "Quarter"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Months in year"
+                }
+              },
+              "queryRef": "Key measures.Months in year",
+              "nativeQueryRef": "Months in year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Value"
+                }
+              },
+              "queryRef": "Key measures.Value",
+              "nativeQueryRef": "Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric name"
+                }
+              },
+              "queryRef": "Key measures.Metric name",
+              "nativeQueryRef": "Metric name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Metric unit"
+                }
+              },
+              "queryRef": "Key measures.Metric unit",
+              "nativeQueryRef": "Metric unit"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":714,\"height\":319,\"padding\":0,\"autosize\":\"none\",\"signals\":[],\"data\":[{\"name\":\"dataset\"},{\"name\":\"one\",\"source\":\"dataset\",\"transform\":[{\"type\":\"window\",\"ops\":[\"row_number\"],\"as\":[\"_n\"]},{\"type\":\"filter\",\"expr\":\"datum._n == 1\"}]},{\"name\":\"r\",\"source\":\"one\",\"transform\":[{\"type\":\"formula\",\"as\":\"Quarter\",\"expr\":\"[1, 2, 3, 4]\"},{\"type\":\"flatten\",\"fields\":[\"Quarter\"]},{\"type\":\"lookup\",\"from\":\"dataset\",\"key\":\"Quarter\",\"fields\":[\"Quarter\"],\"values\":[\"Value\"],\"as\":[\"Value\"]},{\"type\":\"joinaggregate\",\"ops\":[\"sum\"],\"fields\":[\"Value\"],\"as\":[\"all\"]}]}],\"scales\":[],\"marks\":[{\"type\":\"group\",\"encode\":{\"update\":{\"x\":{\"value\":-481.0},\"y\":{\"value\":-721.4}}},\"marks\":[{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"value\":508.9154},\"y\":{\"value\":752.977},\"text\":{\"signal\":\"''Quarterly view by''\"},\"fontSize\":{\"value\":20},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"one\"},\"name\":\"a0\",\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.bounds.x2 + 5\"},\"y\":{\"value\":752.977},\"text\":{\"signal\":\"data(''one'')[0][''Metric name'']\"},\"fontSize\":{\"value\":20},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"a0\"},\"name\":\"a1\",\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"573.2573 + 175 * (datum[''Quarter''] - 1)\"},\"y\":{\"value\":899.8464999999999},\"text\":{\"signal\":\"(!isValid(datum[''Value'']) ? ''–'' : abs(datum[''Value'']) >= 999500 ? datum[''Metric unit''] + format(datum[''Value'']/1e6, '',.2f'') + '' M'' : abs(datum[''Value'']) >= 1000 ? datum[''Metric unit''] + format(datum[''Value'']/1e3, '',.1f'') + '' K'' : datum[''Metric unit''] + format(datum[''Value''], '',.0f''))\"},\"fontSize\":{\"value\":26},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"signal\":\"[''#FFFFFF'', ''#262626'', ''#262626'', ''#FFFFFF''][datum[''Quarter''] - 1]\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"573.2573 + 175 * (datum[''Quarter''] - 1)\"},\"y\":{\"value\":925.8464999999999},\"text\":{\"signal\":\"''Quarter 0'' + datum[''Quarter'']\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"bold\"},\"fill\":{\"signal\":\"[''#FFFFFF'', ''#262626'', ''#262626'', ''#FFFFFF''][datum[''Quarter''] - 1]\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"573.2573 + 175 * (datum[''Quarter''] - 1)\"},\"y\":{\"value\":947.8464999999999},\"text\":{\"signal\":\"datum[''Quarter''] * 3 > datum[''Months in year''] && datum[''Quarter''] * 3 - 3 < datum[''Months in year''] ? ''so far'' : ''''\"},\"fontSize\":{\"value\":17},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"signal\":\"[''#FFFFFF'', ''#262626'', ''#262626'', ''#FFFFFF''][datum[''Quarter''] - 1]\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"573.2573 + 175 * (datum[''Quarter''] - 1) + 63.0\"},\"y\":{\"value\":991.1379999999999},\"text\":{\"signal\":\"isValid(datum[''Value'']) ? format(datum[''Value''] / datum.all, ''.0%'') : ''–''\"},\"fontSize\":{\"value\":19},\"font\":{\"value\":\"Calibri\"},\"fontWeight\":{\"value\":\"normal\"},\"fill\":{\"value\":\"#262626\"},\"align\":{\"value\":\"center\"},\"baseline\":{\"value\":\"alphabetic\"}}},\"from\":{\"data\":\"r\"},\"interactive\":false}]}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "display": [
+        {
+          "properties": {}
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Quarter\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Months in year\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Value\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric name\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Metric unit\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false}}'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "319D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "714D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'The chosen figure for each quarter'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

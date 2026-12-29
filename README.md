@@ -4,7 +4,7 @@ One Power BI report for nine regions. An executive sees the whole state, a regio
 
 A Power BI, DAX, SQL and Python project by **Mayowa Oluyole**, built on 9,964,777 real order lines worth $1.69 billion.
 
-![Time Analyses page, dark version](images/time_analyses.png)
+![Time Analyses page](images/time_analyses.png)
 
 ## Question
 
@@ -26,7 +26,7 @@ A sales director runs nine regions. Each manager should see their own numbers an
 2. **Find out what East Central did differently** before copying it. The data shows that it grew, not why.
 3. **Do not read new stores as growth.** 2,189 stores bought, up 1.4%, but sales per store fell 3.1%.
 
-![Growth Drivers page, dark version](images/growth_drivers.png)
+![Growth Drivers page](images/growth_drivers.png)
 
 ## The security
 
@@ -54,11 +54,7 @@ The emails are demo accounts. How the rules work, and what they do not cover, is
 | Detail Dashboard | Which products, stores, regions and origins make the sales? |
 | Growth Drivers | Why did sales move, which stores should we call first, and what is it worth? |
 
-![Detail Dashboard page, dark version](images/detail_dashboard.png)
-
-The report comes in a dark and a light version. Both use the same data model, so the figures and the security are the same.
-
-![Time Analyses page, light version](images/time_analyses_light.png)
+![Detail Dashboard page](images/detail_dashboard.png)
 
 ## Data
 
@@ -109,7 +105,7 @@ These problems would have changed the answer:
 ## Open it
 
 1. Download this repository and extract it to `C:\iowa-regional-sales-rls`.
-2. Open `powerbi/Regional Sales RLS Dark.pbip` or `powerbi/Regional Sales RLS.pbip` in an up-to-date Power BI Desktop. If it asks about **Deneb**, allow it. It is a free, certified visual.
+2. Open `powerbi/Regional Sales RLS Dark.pbip` in an up-to-date Power BI Desktop. (`Regional Sales RLS.pbip` is the same report in light colours.) If it asks about **Deneb**, allow it. It is a free, certified visual.
 3. Select **Home > Refresh**. The data is in the repository, so no password is needed.
 4. If you used another folder, go to **Home > Transform data > Edit parameters** and set `DataFolder` to your `powerbi\data\` folder, ending in a backslash.
 

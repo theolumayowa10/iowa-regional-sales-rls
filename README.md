@@ -44,7 +44,7 @@ This is the same page as the one at the top, opened as the East Central manager.
 - **A fair comparison without a leak.** A manager can compare their region with the state, because the state total sits in a separate monthly table with no regional figures.
 - **Tested as East Central** in Power BI Desktop with *View as*, on the light and the dark report. The figures matched a separate calculation from the data.
 
-The emails are demo accounts. How the rules work, and what they do not cover, is in [docs/security.md](docs/security.md).
+The emails are demo accounts. How the rules work, and what they do not cover, is in [docs/row_level_security.md](docs/row_level_security.md).
 
 ## The pages
 
@@ -129,7 +129,7 @@ python verify_results.py
 | `powerbi/` | Light and dark reports, and the data model, as text files |
 | `powerbi/data/` | The finished tables the model loads |
 | `powerbi/tools/` | Python that cleans the data and builds the model and report |
-| `docs/` | [Security](docs/security.md), [measures](docs/measures.md) and [data preparation](docs/data.md) |
+| `docs/` | [Security](docs/row_level_security.md), [measures](docs/measures.md) and [data preparation](docs/data.md) |
 | `images/` | Pictures of the pages, taken in Power BI Desktop |
 
 ## Sources and credits

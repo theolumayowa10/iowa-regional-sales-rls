@@ -8,12 +8,12 @@ The finished tables are in `powerbi/data/`, so none of this is needed to open th
 | 2 | `link_store_sites.py` | Finds store numbers that are the same shop and writes `store_sites.csv` |
 | 3 | `prepare_powerbi_tables.py` | Applies the shop links, tidies names and writes the tables the model loads |
 | 4 | `build_model.py` | Writes the data model |
-| 5 | `build_backgrounds.py`, `build_report.py` | Draw the page panels and write the light report |
-| 6 | `make_dark_report.py` | Builds the dark report from the light one |
+| 5 | `make_dark_report.py` | Writes the dark report |
+| 6 | `make_light_report.py` | Writes the light report, in the same colours on a light page |
 
 Steps 1 and 2 need the [source file](https://data.iowa.gov/catalog/dataset/1051), a download of about 7 GB, converted to Parquet first. It is too large to keep here.
 
-Steps 5 and 6 need Google Chrome and the Lucide icons as SVG files. **They overwrite the report folders**, including any change made by hand in Power BI.
+Steps 5 and 6 both start from the shared layout in `layout.py`, `charts.py`, `build_backgrounds.py` and `build_report.py`. Do not run `build_report.py` directly, because it writes an older colour scheme. Steps 5 and 6 need Google Chrome and the Lucide icons as SVG files. **They overwrite the report folders**, including any change made by hand in Power BI.
 
 ## Rules
 

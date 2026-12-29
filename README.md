@@ -105,7 +105,7 @@ These problems would have changed the answer:
 ## Open it
 
 1. Download this repository and extract it to `C:\iowa-regional-sales-rls`.
-2. Open `powerbi/Regional Sales RLS Dark.pbip` in an up-to-date Power BI Desktop. (`Regional Sales RLS.pbip` is the same report in light colours.) If it asks about **Deneb**, allow it. It is a free, certified visual.
+2. Open `powerbi/Regional Sales RLS Dark.pbip` in an up-to-date Power BI Desktop. (`Regional Sales RLS.pbip` is the light mode of the same report.) If it asks about **Deneb**, allow it. It is a free, certified visual.
 3. Select **Home > Refresh**. The data is in the repository, so no password is needed.
 4. If you used another folder, go to **Home > Transform data > Edit parameters** and set `DataFolder` to your `powerbi\data\` folder, ending in a backslash.
 

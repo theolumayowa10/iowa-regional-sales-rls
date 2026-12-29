@@ -4,7 +4,11 @@ One Power BI report for nine regions. An executive sees the whole state, a regio
 
 A Power BI, DAX, SQL and Python project by **Mayowa Oluyole**, built on 9,964,777 real order lines worth $1.69 billion.
 
-![Time Analyses page](images/time_analyses.png)
+The report has a dark mode and a light mode, with the same pages, figures and security. The pictures here show both.
+
+![Time Analyses page in dark mode](images/time_analyses.png)
+
+*Time Analyses (dark mode)*
 
 ## Question
 
@@ -26,11 +30,15 @@ A sales director runs nine regions. Each manager should see their own numbers an
 2. **Find out what East Central did differently** before copying it. The data shows that it grew, not why.
 3. **Do not read new stores as growth.** 2,189 stores bought, up 1.4%, but sales per store fell 3.1%.
 
-![Growth Drivers page](images/growth_drivers.png)
+![Growth Drivers page in light mode](images/growth_drivers_light.png)
+
+*Growth Drivers (light mode)*
 
 ## The security
 
-![The same page seen by the East Central manager](images/manager_view.png)
+![Time Analyses page as the East Central manager sees it, in dark mode](images/manager_view.png)
+
+*Time Analyses as the East Central manager sees it (dark mode)*
 
 This is the same page as the one at the top, opened as the East Central manager. The other eight regions are gone from the buttons, the charts and the totals.
 
@@ -54,7 +62,9 @@ The emails are demo accounts. How the rules work, and what they do not cover, is
 | Detail Dashboard | Which products, stores, regions and origins make the sales? |
 | Growth Drivers | Why did sales move, which stores should we call first, and what is it worth? |
 
-![Detail Dashboard page](images/detail_dashboard.png)
+![Detail Dashboard page in light mode](images/detail_dashboard_light.png)
+
+*Detail Dashboard (light mode)*
 
 ## Data
 
